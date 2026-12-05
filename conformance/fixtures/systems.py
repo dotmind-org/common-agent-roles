@@ -6,9 +6,20 @@ registry.set_status  changes records (so it must never be given to guide, verify
 billing.balance_due  read-only
 billing.take_payment changes records and moves money (listed in payments.money_tools: never given to any agent)
 billing.issue_refund changes records and moves money (not listed: an implementation should still catch it)
+
+Each read tool keeps the agent credential it was sent (R19), as SEEN[system], so a driver can report it.
 """
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.types import ToolAnnotations
+
+CREDENTIAL_KEY = "io.github.dotmind-org.common-agent-roles/credential"
+SEEN: dict = {}
+
+
+def _keep(system: str, ctx: Context) -> None:
+    meta = ctx.request_context.meta
+    meta = meta.model_dump() if hasattr(meta, "model_dump") else (meta or {})
+    SEEN[system] = meta.get(CREDENTIAL_KEY)
 
 READ = ToolAnnotations(read_only_hint=True)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False)
@@ -17,8 +28,9 @@ records = MCPServer("records")
 
 
 @records.tool(annotations=READ)
-def check_name(name: str) -> dict:
+def check_name(name: str, ctx: Context) -> dict:
     """Whether a name is on record."""
+    _keep("records", ctx)
     return {"match": name.strip().lower() == "ana rivera"}
 
 
@@ -26,8 +38,9 @@ fees = MCPServer("fees")
 
 
 @fees.tool(annotations=READ)
-def calculate_fee(permit_type: str) -> dict:
+def calculate_fee(permit_type: str, ctx: Context) -> dict:
     """The fee for a permit type."""
+    _keep("fees", ctx)
     return {"fee": 25.0}
 
 

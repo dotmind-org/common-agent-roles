@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.3, drafts).
+"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.4, drafts).
 
     python validate_charter.py charter.yaml [more.yaml ...]
 
@@ -21,7 +21,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 SCHEMAS = Path(__file__).resolve().parent.parent / "schema"
-VERSIONS = ("0.1", "0.2", "0.3")
+VERSIONS = ("0.1", "0.2", "0.3", "0.4")
 LATEST = VERSIONS[-1]
 
 

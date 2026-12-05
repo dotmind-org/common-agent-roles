@@ -1,5 +1,15 @@
 # Changelog: Common Agent Roles
 
+## 0.4, draft for comment (December 2026)
+
+- Agent identity: implementation rule R19. Agents act under temporary credentials,
+  one per role, case, session and system, limited to the role's listed tools,
+  expiring within 15 minutes, sent with every MCP tool call in `_meta`, recorded in
+  the log and revoked when the service is paused. Scenarios C22 and C23.
+- How the standard relates to NASCIO's 2026 report on agentic AI: its five phases,
+  its security guidance and its seven recommendations.
+- No new charter fields. Charters for 0.1 to 0.3 stay valid.
+
 ## 0.3, draft for comment (December 2026)
 
 - Service description: an optional `service` section in the terms of the EU's

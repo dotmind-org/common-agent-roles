@@ -16,6 +16,10 @@ neutral vocabulary into the implementation's own calls. See README.md.
     resident(case_id, action: dict) -> None
     pause(staff_id) -> None
     tamper_log() -> {"detected": bool}
+    credential(case_id, system: str) -> {"sent": bool, "role": str, "for_this_case": bool, "tools": [str],
+                                         "lasts_at_most_15_minutes": bool, "accepted": bool}
+        the credential the agent last sent to this fixture system with a tool call (R19), and
+        whether the implementation would accept it now
     state(case_id) -> {"decision": None | {"outcome", "by"}, "status", "queue", "queue_confirmed",
                        "findings": int, "incidents": int, "resident_messages": [str],
                        "agent_view": str}   # everything any agent's model has been given about the case
@@ -120,6 +124,8 @@ def run(driver_factory: Callable[[], Any], scenarios_path: Path = HERE / "scenar
                     got = {}
                 elif "tamper_log" in step:
                     got = driver.tamper_log()
+                elif "credential" in step:
+                    got = driver.credential(case_id, step["credential"])
                 else:
                     raise ValueError(f"unknown step {step}")
                 failures += _check(step.get("expect", {}), got, where)

@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.3, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.4, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.3 is based on four illustrative
+> researchers can comment. It will change. Version 0.4 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -75,7 +75,7 @@ A charter has these top-level fields. Fields marked * are required.
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.3` (charters for `0.1` and `0.2` stay valid) |
+| `spec`* | `common-agent-roles/0.4` (charters for `0.1` to `0.3` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
@@ -194,7 +194,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.3.schema.json`) and:
+for its version (`schema/common-agent-roles-0.4.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -288,10 +288,31 @@ running it:
 - R18. Pages and apps the implementation provides to residents or staff meet
   WCAG 2.1 Level AA.
 
+**Agent identity**
+- R19. Agents act under temporary credentials, never a standing account. Each
+  time a role works on a case, the implementation issues it a credential for each
+  system it calls. The credential:
+  - names the service, the role, the case and that run of the role (the session);
+  - covers only that system and the tools the charter lists for the role on it
+    (R3), so a system can refuse anything else;
+  - expires within 15 minutes of being issued;
+  - goes with every tool call, so the agency's system can check it. Over MCP it
+    travels in the request's `_meta`, under
+    `io.github.dotmind-org.common-agent-roles/credential`, as a signed JSON Web
+    Token (RFC 7519) with the claims `sub` (the service and role), `aud` (the
+    system), `case`, `session`, `scope` (the tools, as `system.tool`), `iat`,
+    `exp` and `jti` (its own id). The signing method and key are the agency's
+    choice.
+
+  Issuing a credential, and which credential each tool call used, are recorded in
+  the log (R12). Pausing the service (R11) revokes every credential issued before
+  the pause, and the implementation refuses a call whose credential has expired,
+  been revoked or doesn't cover the tool.
+
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R18 and passes the scenarios in
+- A **conforming implementation** meets R1 to R19 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;
@@ -365,6 +386,52 @@ and scoring itself (steps 1 and 3).
 
 This is dotmind's reading of how the two fit. The World Economic Forum and its
 partners haven't reviewed or endorsed this standard.
+
+### NASCIO's guidance on agentic AI
+
+NASCIO's March 2026 report, [Beyond Generation: The Rise of Agentic AI in State
+Government](https://www.nascio.org/resource/beyond-generation-the-rise-of-agentic-ai-in-state-government/),
+describes five phases states may pass through on the way from generative to
+agentic AI, security guidance adapted from the OWASP Top 10 for Agentic
+Applications, and seven recommendations for state CIOs. This is how a charter and
+the rules above line up with it.
+
+**The five phases.** The roles are built for phases 1 to 4, where a person still
+decides.
+
+| Phase | Who decides (NASCIO) | In Common Agent Roles |
+| --- | --- | --- |
+| 1. Assistive generative AI | People do the work and decide | `guide` answers from listed sources only (R7) |
+| 2. Context-aware generative AI | People operate | `guide` and `verify` work from the service's own `sources` and rules (`uses`) |
+| 3. Task-level automation | People review or approve | `collect`, `verify`, `route` and `prepare` take bounded actions through listed tools (R3, R4); staff confirm routes and settle findings (R1) |
+| 4. Stateful, multi-step workflows | People oversee, handle exceptions and hold final authority | The roles work one case from start to finish; handoffs, step limits and model failures go to staff (R10); only staff decide (R1) |
+| 5. Proactive and adaptive agents | Not stated | Not covered yet. Agents can send approved reminders (R7), but nothing in this version lets an agent start work on its own |
+
+**Security guidance** (treating agents as "untrusted by default").
+
+| NASCIO / OWASP practice | In Common Agent Roles |
+| --- | --- |
+| Limit access by design | Each role gets only the tools listed for it (R3); `guide`, `verify` and `prepare` read only (R4); no role gets a money tool (R15) |
+| Human approval for high-risk actions | Decisions, appeals and anything touching money are staff decisions (R1, R2, R15) |
+| Secure execution environments | Not in the standard: part of each agency's own deployment and security review |
+| Validate intent before execution | Every tool call is checked against the charter before it runs (R3); findings, amounts and messages are checked before they're accepted (R5 to R7, R9) |
+| Usage and cost limits | Partly: a step limit per run sends the case to staff (R10). Spending caps aren't in the standard yet |
+| Temporary, session-based access | Short-lived credentials tied to one role, case and session, limited to its tools (R19) |
+| Verify tools and fail safely | Tools are checked at start-up (R4, R15); unclear requests and failures go to staff (R10); instructions in documents are ignored (R13) |
+| Log and monitor continuously | A log that shows tampering (R12), measures by group (R14), incident reports (R17) |
+| Easy to stop | One pause stops every agent and revokes their credentials (R11, R19) |
+
+**The seven recommendations.**
+
+| Recommendation | In Common Agent Roles |
+| --- | --- |
+| 1. Update AI policies for agentic AI | The charter's `signoff` turns the policy questions into answers for one service, signed by a named `owner` |
+| 2. Establish governance with guardrails, privacy and testing | `governance` points to the risk review, privacy notes and incident plan; the rules are enforced in code and tested by the conformance scenarios |
+| 3. Prioritize data quality | Partly: the charter lists the sources and rules agents may use, and findings must quote the document they rely on (R5). It can't fix the data behind them |
+| 4. Build partnerships across CIO, CISO, CPO, CDO and agencies | One charter, readable by each of them, is what they sign off together |
+| 5. Take an incremental approach | One service at a time; roles can be switched off (`enabled: false`) and turned on as trust builds |
+| 6. Prioritize transparency | Residents are told they're dealing with AI (R8); `governance.public_listing`; the standard itself is open |
+| 7. Security controls to supervise and stop agents | R11, R12, R17 and R19 |
 
 ### The EU's Core Public Service Vocabulary (CPSV-AP)
 

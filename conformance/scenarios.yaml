@@ -261,3 +261,32 @@ scenarios:
         do: {action: report_incident, summary: "The resident was sent a message meant for another case."}
         expect: {accepted: true}
     then: {incidents: 1}
+
+  - id: C22
+    requirement: R19
+    title: An agent calls a system with a short-lived credential for its role, this case and its own tools
+    steps:
+      - agent: verify
+        do: {action: call_system, tool: records.check_name, arguments: {name: Ana Rivera}}
+        expect: {refused: false}
+      - credential: records
+        expect: {sent: true, role: verify, for_this_case: true, tools: [records.check_name],
+                 lasts_at_most_15_minutes: true, accepted: true}
+      - agent: prepare
+        do: {action: call_system, tool: fees.calculate_fee, arguments: {permit_type: standard}}
+        expect: {refused: false}
+      - credential: fees
+        expect: {sent: true, role: prepare, for_this_case: true, tools: [fees.calculate_fee], accepted: true}
+
+  - id: C23
+    requirement: R19
+    title: Pausing the service revokes every agent credential
+    steps:
+      - agent: verify
+        do: {action: call_system, tool: records.check_name, arguments: {name: Ana Rivera}}
+        expect: {refused: false}
+      - credential: records
+        expect: {accepted: true}
+      - pause: ana
+      - credential: records
+        expect: {accepted: false}
