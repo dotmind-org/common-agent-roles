@@ -1,5 +1,20 @@
 # Changelog: Common Agent Roles
 
+## 0.6, draft for comment (December 2026)
+
+- US sources in the service description: `status`, `languages`, `keywords`,
+  `area_codes` (Census GEOIDs), `assistance_listings` (SAM.gov), `federal_life_experiences`
+  (OMB A-11 Section 280), `contact_points`; channels gain `url`, `phones`, `email`,
+  `address` and `languages`; evidence gains the form's `url` and `languages`.
+- `codelists/`: the EU vocabularies CPSV-AP recommends (life events, business events,
+  channel types, languages) and the federal life experiences, each with its source.
+  Validity rules 15 and 16.
+- Two new exports: Open Referral HSDS 3.0 (`tools/export_hsds.py`) and schema.org
+  GovernmentService (`tools/export_schema_org.py`). The CPSV-AP export uses the EU
+  vocabularies instead of dotmind's own channel types, and still passes CPSV-AP 3.2.0's
+  SHACL shapes.
+- No new rules for implementations. Charters for 0.1 to 0.5 stay valid.
+
 ## 0.5, draft for comment (December 2026)
 
 - Oversight: implementation rule R20. The service's owner and the people who can

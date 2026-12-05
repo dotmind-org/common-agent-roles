@@ -5,7 +5,7 @@
 # systems are simplified stand-ins, not the Division of Revenue's policy.
 # Agents explain the fee and check the renewal; they never take a payment.
 
-spec: common-agent-roles/0.3
+spec: common-agent-roles/0.6
 
 id: business-license
 name: Renew a business license
@@ -39,7 +39,9 @@ service:
   competent_authority:
     - {name: Delaware Division of Revenue, area: Delaware}
   area: [Delaware]
-  business_events: [Running a business]
+  area_codes:
+    - {code: "10", name: Delaware}
+  business_events: [RUBU]
   requirements:
     - id: REQ-RECORD
       name: A license on record for the same business

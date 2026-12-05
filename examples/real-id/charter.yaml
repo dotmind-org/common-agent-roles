@@ -4,7 +4,7 @@
 # the Delaware DMV publishes. The DMV has not reviewed or endorsed this.
 #
 
-spec: common-agent-roles/0.3
+spec: common-agent-roles/0.6
 
 id: real-id
 name: REAL ID document pre-check
@@ -38,7 +38,9 @@ service:
   competent_authority:
     - {name: Delaware Division of Motor Vehicles, area: Delaware}
   area: [Delaware]
-  life_events: [Moving to Delaware, Getting a driver license]
+  area_codes:
+    - {code: "10", name: Delaware}
+  life_events: [MOV, DRV]
   requirements:
     - id: REQ-IDENTITY
       name: Proof of identity

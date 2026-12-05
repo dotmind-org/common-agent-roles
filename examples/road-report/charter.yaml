@@ -4,7 +4,7 @@
 # or agency, and a person decides priority. Rules, messages and systems are
 # simplified stand-ins, not any agency's policy.
 
-spec: common-agent-roles/0.3
+spec: common-agent-roles/0.6
 
 id: road-report
 name: Report a road problem
@@ -38,6 +38,8 @@ service:
   competent_authority:
     - {name: Delaware Department of Transportation, area: Delaware}
   area: [Delaware]
+  area_codes:
+    - {code: "10", name: Delaware}
   requirements:
     - id: REQ-LOCATION
       name: A location a crew can find

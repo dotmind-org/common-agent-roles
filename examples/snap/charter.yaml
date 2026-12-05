@@ -2,7 +2,7 @@
 # ILLUSTRATIVE EXAMPLE, based on Study B in the dotmind playbook. Not a real
 # project: the rules, messages and systems are simplified stand-ins.
 
-spec: common-agent-roles/0.3
+spec: common-agent-roles/0.6
 
 id: snap
 name: Food benefits (SNAP)
@@ -38,8 +38,13 @@ service:
   competent_authority:
     - {name: Delaware Division of Social Services, area: Delaware}
   area: [Delaware]
+  area_codes:
+    - {code: "10", name: Delaware}
   processing_time: P30D
-  life_events: [Losing a job or income, Having a baby]
+  life_events: [WOR, BIR]
+  assistance_listings:
+    - {number: "10.551", program: Supplemental Nutrition Assistance Program, agency: Department of Agriculture}
+  federal_life_experiences: [Facing a Financial Shock]
   requirements:
     - id: REQ-INCOME
       name: Income for the 30 days before applying

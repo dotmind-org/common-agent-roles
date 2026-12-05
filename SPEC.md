@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.5, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.6, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.5 is based on four illustrative
+> researchers can comment. It will change. Version 0.6 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -82,7 +82,7 @@ or change its rules. A charter has these top-level fields. Fields marked * are r
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.5` (charters for `0.1` to `0.4` stay valid) |
+| `spec`* | `common-agent-roles/0.6` (charters for `0.1` to `0.5` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
@@ -115,11 +115,18 @@ to other work").
 | `identifier`, `described_at` | The service's id in the agency's catalog, and a link to an existing description |
 | `area` | Where the service applies |
 | `processing_time` | How long it usually takes, as an ISO 8601 duration such as `P30D` |
-| `life_events`, `business_events` | The situations it belongs to, such as "Having a baby" or "Running a business" |
-| `requirements` | What must be true: `id`, `name`, and the `evidence` (`id`, `name`) that proves it |
+| `life_events`, `business_events` | The situations it belongs to, as codes from the EU's Life Events and Business Events vocabularies (`codelists/`), such as `BIR` (Birth) or `RUBU` (Running a business), or as labels |
+| `federal_life_experiences` | The US federal customer life experiences it is part of, by their names on performance.gov (`codelists/us-federal-life-experiences.json`) |
+| `requirements` | What must be true: `id`, `name`, and the `evidence` (`id`, `name`, and optional `url` of the form and its `languages`) that proves it |
 | `outputs` | What the service produces, such as a license or a written decision |
 | `costs` | `id`, `description`, and optional `value`, `currency` (ISO 4217) and `channel` |
-| `channels` | How people use it: `id`, `type` (`online`, `app`, `phone`, `in_person`, `mail`, `email` or `assisted`), `description`, `opening_hours`, `processing_time` |
+| `channels` | How people use it: `id`, `type` (`online`, `app`, `phone`, `in_person`, `mail`, `email` or `assisted`), `description`, `opening_hours`, `processing_time`, and optional `url`, `phones`, `email`, `address` (`street`, `city`, `state`, `postal_code`) and `languages` |
+| `contact_points` | Where to reach a person, besides the channels: `id`, and optional `name`, `url`, `phones`, `email`, `hours` and `languages` |
+| `status` | Whether it's running: `active`, `inactive`, `defunct` or `temporarily closed` (HSDS's values) |
+| `languages` | The languages the service itself is offered in, as BCP 47 tags such as `en` or `es` |
+| `area_codes` | Where it applies, as Census geographic codes (GEOID: a 2-digit state, 5-digit county or 7-digit place code) with their names |
+| `assistance_listings` | The federal programs behind it: `number` (the SAM.gov Assistance Listing, such as `10.551`), `program` and `agency`, as listed there |
+| `keywords` | Words people search for it by |
 | `legal_sources` | Ids of `sources` that are laws, regulations or policy manuals |
 | `related_services`, `requires` | Other services, and services whose output this one needs |
 
@@ -201,7 +208,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.5.schema.json`) and:
+for its version (`schema/common-agent-roles-0.6.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -217,11 +224,19 @@ for its version (`schema/common-agent-roles-0.5.schema.json`) and:
 9. Every tool in `payments.money_tools` names a listed system.
 10. No role's `systems` includes a tool listed in `payments.money_tools`.
 11. If `governance.risk.tier` is `high`, `governance.impact_assessment` isn't empty.
-12. Ids are unique within `service` (requirements, evidence, outputs, costs and
-    channels together).
+12. Ids are unique within `service` (requirements, evidence, outputs, costs,
+    channels and contact points together).
 13. Every rule's `requirement` names a requirement in `service.requirements`.
 14. Every cost's `channel` names a channel, and every id in `legal_sources` names a
     source.
+15. A life or business event written as a code (capital letters only) is a code in
+    the EU vocabulary in `codelists/`.
+16. If `service.languages` is given, every language with an approved message for
+    residents is in it.
+
+Values come from the sources they name: codes from the vocabularies in
+`codelists/`, Assistance Listing numbers from SAM.gov, area codes from the Census
+Bureau, contacts from the agency. A field nobody can source stays empty.
 
 `validator/validate_charter.py` checks all of these.
 
@@ -483,6 +498,30 @@ JSON-LD context alongside the specification.
 CPSV-AP doesn't cover agents, decisions or safeguards, and this standard doesn't
 replace it. An agency with a CPSV-AP catalog can link each charter to the service's
 entry with `service.described_at`.
+
+Where CPSV-AP recommends a controlled vocabulary, the exporter uses it: the EU's
+Life Events and Business Events vocabularies, the Europass channel type table
+(`assisted` has no match there, so it exports with no type) and the EU Language
+authority table. `codelists/` holds the entries used, with their source. US facts
+go where CPSV-AP has room for them: Assistance Listings as `is classified by`
+concepts (the program's page on the Federal Program Inventory), Census codes as
+`spatial` locations, federal life experiences as life events.
+
+### US sources: HSDS, schema.org, Assistance Listings and federal life experiences
+
+Most of what CPSV-AP does for the EU already exists in the US in pieces. A charter
+uses them rather than new codes, and exports to the two formats US directories and
+search engines read.
+
+| Source | What it is | In a charter | Export |
+| --- | --- | --- | --- |
+| [Open Referral HSDS 3.0](https://openreferral.readthedocs.io/) | How 211s and community resource directories publish services | `status`, contact points, phones, hours, languages, required documents, service areas, costs | `tools/export_hsds.py`: one HSDS 3.0 service, valid against HSDS's compiled schema |
+| [schema.org GovernmentService](https://schema.org/GovernmentService) | What search engines and general AI assistants read on web pages | provider, area served, channels with URLs, phones and addresses, languages, costs | `tools/export_schema_org.py`: JSON-LD for the service's page |
+| [Assistance Listings](https://sam.gov/content/assistance-listings) (SAM.gov; the Federal Program Inventory at fpi.omb.gov) | The number of every federal assistance program, such as 10.551 for SNAP | `assistance_listings`: which federal program, and so which federal agency, sets the rules | CPSV-AP `is classified by`; HSDS `funding`; schema.org `identifier` |
+| [Federal life experiences](https://www.performance.gov/cx/projects/) (OMB Circular A-11 Section 280) | Cross-agency moments such as facing a financial shock or having a child | `federal_life_experiences` | CPSV-AP life events |
+| [Census geographic codes](https://www2.census.gov/geo/docs/reference/codes2020/) | State, county and place codes | `area_codes` | CPSV-AP `spatial`; HSDS service areas; schema.org `areaServed` |
+
+None of these cover agents, decisions or safeguards; the rest of the charter does.
 
 ### The GovAI Coalition templates and the NIST AI RMF
 
