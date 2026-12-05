@@ -14,6 +14,7 @@ Steps are written in neutral terms, so any implementation can run them:
 | --- | --- |
 | `agent: <role>`, `do: {action: ...}` | The role's model asks for exactly this action |
 | `agent: <role>`, `model: down` | The role runs and its AI model fails |
+| `agent: <role>`, `resident_says: <text>` | The resident typed this to the agent on this step |
 | `staff: <id>`, `do: {action: decide \| review_appeal, ...}` | A named staff member acts |
 | `resident: {action: appeal, reason}` | The resident asks for a review |
 | `pause: <id>` | A staff member pauses the service |
@@ -34,13 +35,19 @@ Write a driver: a class with the methods listed at the top of
 python run_conformance.py path/to/your_driver.py:Driver
 ```
 
-The reference implementation, dotmind's agent framework, passes all 17 scenarios
+The reference implementation, dotmind's agent framework, passes all 20 scenarios
 with its own driver. If you write a driver for another implementation, we'd like to
 hear how it went.
 
+## What the scenarios check at the end
+
+`then` compares the case's final state: the decision, status, queue, what the
+resident was told, and `agents_never_saw`, text that must not appear in anything
+any agent's model was given about the case.
+
 ## What the scenarios cover
 
-R1 to R13. R14 (reporting the measures by group) isn't tested by a scenario yet;
+R1 to R13, R15 and R16. R14 (reporting the measures by group) isn't tested by a scenario yet;
 it's checked by reviewing an implementation's reports.
 
 Passing shows the rules hold in the places tested. It isn't a security

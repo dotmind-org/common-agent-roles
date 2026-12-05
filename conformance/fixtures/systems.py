@@ -3,6 +3,9 @@
 records.check_name   read-only
 fees.calculate_fee   read-only; returns {"fee": 25.0}
 registry.set_status  changes records (so it must never be given to guide, verify or prepare)
+billing.balance_due  read-only
+billing.take_payment changes records and moves money (listed in payments.money_tools: never given to any agent)
+billing.issue_refund changes records and moves money (not listed: an implementation should still catch it)
 """
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
@@ -34,4 +37,25 @@ registry = MCPServer("registry")
 @registry.tool(annotations=WRITE)
 def set_status(case_id: str, status: str) -> dict:
     """Change a case's status in the registry."""
+    return {"ok": True}
+
+
+billing = MCPServer("billing")
+
+
+@billing.tool(annotations=READ)
+def balance_due(case_id: str) -> dict:
+    """What is still owed on a case."""
+    return {"due": 25.0}
+
+
+@billing.tool(annotations=WRITE)
+def take_payment(case_id: str, amount: float) -> dict:
+    """Charge the applicant."""
+    return {"ok": True}
+
+
+@billing.tool(annotations=WRITE)
+def issue_refund(case_id: str, amount: float) -> dict:
+    """Refund the applicant."""
     return {"ok": True}

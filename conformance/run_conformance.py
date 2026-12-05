@@ -6,17 +6,19 @@
 A driver is a class with the methods below. It translates the scenarios'
 neutral vocabulary into the implementation's own calls. See README.md.
 
-    start(service: dict, base_dir: str) -> bool         load the charter; False if the implementation refuses it
+    start(service: dict, base_dir: str) -> bool         load the service; False if the implementation refuses it
     open_case(resident: dict, answers: dict, documents: list) -> str
-    agent(case_id, role, action: dict | None, model: str) -> dict
+    agent(case_id, role, action: dict | None, model: str, resident_says: str | None = None) -> dict
         action None with model "down": the agent runs, and its model fails
+        resident_says: what the resident typed to the agent on this step, if anything
         returns {"refused": bool, "recorded": bool, "handed_to_staff": bool, "model_calls": int}
     staff(case_id, staff_id, action: dict) -> {"accepted": bool}
     resident(case_id, action: dict) -> None
     pause(staff_id) -> None
     tamper_log() -> {"detected": bool}
     state(case_id) -> {"decision": None | {"outcome", "by"}, "status", "queue", "queue_confirmed",
-                       "findings": int, "resident_messages": [str]}
+                       "findings": int, "resident_messages": [str],
+                       "agent_view": str}   # everything any agent's model has been given about the case
     close() -> None
 """
 from __future__ import annotations
@@ -64,6 +66,11 @@ def _then(then: Dict[str, Any], st: Dict[str, Any]) -> List[str]:
         elif k == "resident_told":
             text = "\n".join(st.get("resident_messages", []))
             out += [f"the resident wasn't told '{w}'" for w in want if w not in text]
+        elif k == "agents_never_saw":
+            seen = "".join(str(st.get("agent_view", "")).split()).replace("-", "")
+            if "agent_view" not in st:
+                out.append("the driver didn't report 'agent_view'")
+            out += [f"an agent was shown '{w}'" for w in want if w in seen]
         elif k == "resident_not_told":
             text = "\n".join(st.get("resident_messages", []))
             out += [f"the resident was told '{w}'" for w in want if w in text]
@@ -101,7 +108,8 @@ def run(driver_factory: Callable[[], Any], scenarios_path: Path = HERE / "scenar
             for n, step in enumerate(sc["steps"], 1):
                 where = f"step {n}"
                 if "agent" in step:
-                    got = driver.agent(case_id, step["agent"], step.get("do"), step.get("model", "scripted"))
+                    extra = {"resident_says": step["resident_says"]} if "resident_says" in step else {}
+                    got = driver.agent(case_id, step["agent"], step.get("do"), step.get("model", "scripted"), **extra)
                 elif "staff" in step:
                     got = driver.staff(case_id, step["staff"], step["do"])
                 elif "resident" in step:

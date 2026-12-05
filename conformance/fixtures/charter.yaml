@@ -1,6 +1,6 @@
 # The AI Service Charter the conformance scenarios run against. Illustrative only.
-# Its systems are the MCP servers in systems.py: records, fees and registry.
-spec: common-agent-roles/0.1
+# Its systems are the MCP servers in systems.py: records, fees, registry and billing.
+spec: common-agent-roles/0.2
 id: conformance-permit
 name: Sample permit
 interaction: apply
@@ -56,6 +56,8 @@ systems:
     description: Fee calculator
   - name: registry
     description: The case registry (can change records)
+  - name: billing
+    description: Permit fees owed and paid (can take payments)
 
 roles:
   guide:
@@ -82,6 +84,10 @@ roles:
     does: Sends approved messages.
     systems: [registry.set_status]
     person_decides: Staff approve the messages and send decisions.
+
+payments:
+  where_to_pay: "https://pay.example.gov/permits (an example address)"
+  money_tools: [billing.take_payment]
 
 measures:
   - id: flag_rate

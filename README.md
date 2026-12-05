@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**A draft open standard for public services that use AI agents.** Version 0.1, for comment.
+**A draft open standard for public services that use AI agents.** Version 0.2, for comment.
 
 Common Agent Roles defines seven reusable agent roles for public services, once,
 each with a job and a standing limit. Every service then gets an **AI Service
@@ -20,13 +20,13 @@ people who own the service, and it's precise enough for software to enforce.
 | Communicate | Keeps residents informed | Approved messages only |
 | Learn | Measures how the service works, by group | Reports to people; changes nothing |
 
-No role can make a decision, in any service. A charter can set a role up or leave
+No role can make a decision or move money, in any service. A charter can set a role up or leave
 it out, but can't add roles or lift a limit; new roles come only through the standard.
 
 ## An AI Service Charter
 
 ```yaml
-spec: common-agent-roles/0.1
+spec: common-agent-roles/0.2
 id: real-id
 name: REAL ID document pre-check
 interaction: request
@@ -65,18 +65,18 @@ keep the same description when it changes vendor, model or cloud.
 
 | | |
 | --- | --- |
-| [SPEC.md](SPEC.md) | The standard: the roles, the charter format, rules for a valid charter, and the rules (R1 to R14) a system running a charter must follow |
+| [SPEC.md](SPEC.md) | The standard: the roles, the charter format, rules for a valid charter, and the rules (R1 to R16) a system running a charter must follow |
 | [schema/](schema/) | The JSON Schema for a charter |
 | [validator/](validator/) | `pip install -r validator/requirements.txt`, then `python validator/validate_charter.py charter.yaml` |
-| [conformance/](conformance/) | 17 scenarios a system runs, through a small driver, to show it enforces the rules |
-| [examples/](examples/) | Three illustrative charters: a benefits application, a document pre-check and a road problem report |
+| [conformance/](conformance/) | 20 scenarios a system runs, through a small driver, to show it enforces the rules |
+| [examples/](examples/) | Four illustrative charters: a benefits application, a document pre-check, a road problem report and a business license renewal with a fee |
 
 The examples are illustrative: synthetic, with simplified rules. They aren't any
 agency's policy, and no agency has reviewed or endorsed them.
 
 ## Status
 
-This is a first draft, based on three illustrative services and one reference
+This is an early draft, based on four illustrative services and one reference
 implementation, [dotmind](https://www.dotmind.org)'s agent framework, which passes
 every conformance scenario. It hasn't yet been used for a live service. It will
 change; see [CHANGELOG.md](CHANGELOG.md).

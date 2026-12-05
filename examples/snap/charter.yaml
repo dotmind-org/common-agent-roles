@@ -2,7 +2,7 @@
 # ILLUSTRATIVE EXAMPLE, based on Study B in the dotmind playbook. Not a real
 # project: the rules, messages and systems are simplified stand-ins.
 
-spec: common-agent-roles/0.1
+spec: common-agent-roles/0.2
 
 id: snap
 name: Food benefits (SNAP)

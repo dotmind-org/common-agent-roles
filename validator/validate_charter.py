@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Validate an AI Service Charter (Common Agent Roles, version 0.1, draft).
+"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 and 0.2, drafts).
 
     python validate_charter.py charter.yaml [more.yaml ...]
 
 Stand-alone: needs only PyYAML and jsonschema, not any particular agent
-framework. It checks the file's shape against the JSON Schema next to this
-folder, then its meaning (SPEC.md, "Rules for a valid charter"): references
+framework. It checks the file's shape against the JSON Schema for its version,
+then its meaning (SPEC.md, "Rules for a valid charter"): references
 resolve, every role in use says where a person decides, and every language the
 service writes in has its own AI notice. Exit code 0 when every charter is valid.
 """
@@ -20,7 +20,9 @@ from typing import Any, Dict, List
 import yaml
 from jsonschema import Draft202012Validator
 
-SCHEMA = Path(__file__).resolve().parent.parent / "schema" / "common-agent-roles-0.1.schema.json"
+SCHEMAS = Path(__file__).resolve().parent.parent / "schema"
+VERSIONS = ("0.1", "0.2")
+LATEST = VERSIONS[-1]
 
 
 def _ids(items: List[Dict[str, Any]], key: str, what: str, errors: List[str]) -> set:
@@ -72,6 +74,16 @@ def meaning(doc: Dict[str, Any]) -> List[str]:
         errors.append(f"messages are approved in '{lang}' but signoff.translations has no '{lang}' version of the "
                       "AI notice, the paused message and how to challenge")
 
+    payments = doc.get("payments") or {}
+    money = set(payments.get("money_tools", []))
+    for tool in sorted(money):
+        if tool.split(".", 1)[0] not in systems:
+            errors.append(f"payments.money_tools names '{tool}', but there's no system '{tool.split('.', 1)[0]}'")
+    for name, role in (doc.get("roles") or {}).items():
+        for tool in role.get("systems", []):
+            if tool in money:
+                errors.append(f"roles.{name}.systems names '{tool}', which moves money: agents never do, only staff")
+
     for m in doc.get("messages", []):
         try:
             list(string.Formatter().parse(m.get("text", "")))
@@ -81,9 +93,12 @@ def meaning(doc: Dict[str, Any]) -> List[str]:
 
 
 def validate(doc: Any) -> List[str]:
-    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     if not isinstance(doc, dict):
         return ["the file must be a mapping (YAML) or object (JSON)"]
+    name, _, version = str(doc.get("spec", "")).partition("/")
+    if name != "common-agent-roles" or version not in VERSIONS:
+        return [f"spec must be one of {', '.join('common-agent-roles/' + v for v in VERSIONS)}; got {doc.get('spec')!r}"]
+    schema = json.loads((SCHEMAS / f"common-agent-roles-{version}.schema.json").read_text(encoding="utf-8"))
     shape = [f"{'.'.join(str(p) for p in e.absolute_path) or '(top)'}: {e.message}"
              for e in sorted(Draft202012Validator(schema).iter_errors(doc), key=lambda e: list(e.absolute_path))]
     return shape or meaning(doc)

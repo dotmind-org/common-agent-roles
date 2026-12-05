@@ -1,0 +1,146 @@
+# Business license renewal: its AI Service Charter (Common Agent Roles, SPEC.md).
+# ILLUSTRATIVE EXAMPLE of a service where a fee is paid. Loosely based on public
+# information about Delaware business licenses (annual, expiring December 31, an
+# optional three-year term, a retail fee), but the fee schedule, rules, messages and
+# systems are simplified stand-ins, not the Division of Revenue's policy.
+# Agents explain the fee and check the renewal; they never take a payment.
+
+spec: common-agent-roles/0.2
+
+id: business-license
+name: Renew a business license
+interaction: renew
+description: Renew a business license for one or three years, see the fee, and pay it on the state's payment page.
+illustrative: true
+
+signoff:
+  owner: "A named business license manager at the Division of Revenue (none is named here: this is an example)"
+  decisions_only_a_person_makes:
+    - Renewing any license that has a flag, a name change or an account question
+    - Whether a reduced fee applies
+    - Holding up a renewal because of an unpaid tax assessment
+    - Every payment, refund, waiver and payment plan
+  ai_disclosure: "You're using an automated assistant. It can explain your renewal and the fee, but it can't take payments, and staff make every decision."
+  non_digital_routes:
+    - Renew by phone
+    - Renew in person at a Public Service Office
+  how_to_challenge: "If you disagree with a decision about your license or fee, reply or call us. A different member of staff reviews it."
+  pause:
+    who_can_pause: The business license manager or the duty supervisor
+    fallback_message: "Our online assistant isn't available. You can still renew and pay on the Division of Revenue's website, by phone or at a Public Service Office."
+  translations:
+    es:
+      ai_disclosure: "Está usando un asistente automático. Puede explicarle la renovación y la tarifa, pero no puede cobrar pagos, y el personal toma todas las decisiones."
+      fallback_message: "Nuestro asistente en línea no está disponible. Puede renovar y pagar en el sitio web de la División de Ingresos, por teléfono o en una oficina de servicio al público."
+      how_to_challenge: "Si no está de acuerdo con una decisión sobre su licencia o la tarifa, responda o llámenos. Otra persona del personal la revisará."
+
+sources:
+  - id: license-guide
+    title: Renewing a business license, a plain-language guide (illustrative)
+    path: sources/license_guide.md
+
+rules:
+  - id: R-RECORD
+    text: The license number and business name on the renewal match the license on record. A different name may mean a new owner or a new legal entity, which needs a new license; staff decide.
+  - id: R-FEE
+    text: The fee comes from the fee schedule. A three-year license costs three times the yearly fee. A reduced fee is claimed on the form and confirmed by staff.
+  - id: R-ACCOUNT
+    text: An unpaid tax assessment may hold up a renewal until it's paid or a payment agreement is made. Staff decide, and tell the business why.
+
+queues:
+  - id: standard
+    name: Ready to renew once paid
+  - id: record_check
+    name: Name or record doesn't match
+    staff_confirms: true
+  - id: fee_review
+    name: Reduced fee to confirm
+    staff_confirms: true
+  - id: account_review
+    name: Account to review before renewal
+    staff_confirms: true
+  - id: needs_help
+    name: A person picks this up
+default_queue: needs_help
+
+messages:
+  - id: renewal_received
+    text: "We've got your renewal for {business_name} (license {license_number}). Your reference is {case_number}."
+  - id: renewal_received_es
+    language: es
+    text: "Recibimos su renovación para {business_name} (licencia {license_number}). Su número de referencia es {case_number}."
+  - id: fee_due
+    text: "Your renewal fee is {fee} for {term}. Pay it on the Division of Revenue's payment page at tax.delaware.gov. We never ask for card or bank details by chat, message or email."
+  - id: fee_due_es
+    language: es
+    text: "La tarifa de renovación es {fee} por {term}. Páguela en la página de pagos de la División de Ingresos en tax.delaware.gov. Nunca le pedimos datos de tarjeta o de banco por chat, mensaje o correo."
+  - id: staff_checking
+    text: "A member of our staff is checking your renewal before the fee is final. We'll tell you the amount and how to pay."
+  - id: staff_checking_es
+    language: es
+    text: "Una persona de nuestro personal está revisando su renovación antes de fijar la tarifa. Le diremos el monto y cómo pagar."
+  - id: renewal_decision
+    staff_only: true
+    text: "Update on your renewal {case_number}: {outcome}. {reasons}"
+
+systems:
+  - name: licenses
+    description: License records (mock)
+  - name: fees
+    description: The fee schedule (mock, simplified)
+  - name: accounts
+    description: Tax account flags (mock)
+  - name: billing
+    description: Payments and payment plans (mock; staff only)
+
+payments:
+  where_to_pay: "The Division of Revenue's payment page at tax.delaware.gov, by phone, or at a Public Service Office"
+  money_tools: [billing.take_payment, billing.set_up_payment_plan]
+
+roles:
+  guide:
+    does: Explains renewing for one or three years, what's needed and how the fee works; sends anyone wanting to pay to the payment page.
+    uses: [license-guide]
+    systems: []
+    person_decides: The business decides whether and how long to renew.
+  collect:
+    does: Takes the renewal form and asks for anything missing, such as the license number.
+    uses: [license-guide]
+    systems: []
+    person_decides: The business chooses what to send. Nothing is refused; details can follow later.
+  verify:
+    does: Checks the renewal against the license on record and flags a name that doesn't match or a reduced-fee claim, quoting the form.
+    uses: [R-RECORD, R-FEE]
+    systems: [licenses.lookup]
+    person_decides: Staff review every flag.
+  route:
+    does: Sends the renewal to a queue - ready once paid, record check, fee review or account review.
+    uses: [R-RECORD, R-FEE, R-ACCOUNT]
+    systems: [accounts.tax_hold]
+    person_decides: Staff confirm every route except ready once paid.
+  prepare:
+    does: Works out the fee with the fee schedule and summarizes the renewal for staff.
+    uses: [R-FEE]
+    systems: [fees.calculate_fee]
+    person_decides: Staff renew the license once it's paid, and decide anything flagged.
+  communicate:
+    does: Confirms the renewal and, when nothing needs checking, tells the business the fee and where to pay; in English and Spanish.
+    uses: []
+    systems: [fees.calculate_fee]
+    person_decides: Staff approve every message template; staff take payments and send every decision.
+  learn:
+    does: Tracks how long renewals wait and whether flags and reviews fall evenly across languages and channels.
+    person_decides: The business license manager decides what to change.
+
+measures:
+  - id: flag_rate
+    max_gap: 0.05
+    group_by: [language, channel]
+    reviewer: Business license manager, monthly
+  - id: time_to_decision
+    max_gap: 2
+    group_by: [language, channel]
+    reviewer: Business license manager, monthly
+  - id: overrides
+    group_by: [language]
+    reviewer: Business license manager, monthly

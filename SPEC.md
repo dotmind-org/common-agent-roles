@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.1, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.2, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -17,8 +17,8 @@ agents. It has two parts:
 The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
-> **Status.** This is a first draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.1 is based on three illustrative
+> **Status.** This is an early draft, published so that agencies, vendors and
+> researchers can comment. It will change. Version 0.2 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -75,7 +75,7 @@ A charter has these top-level fields. Fields marked * are required.
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.1` |
+| `spec`* | `common-agent-roles/0.2` (charters for `0.1` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
@@ -90,6 +90,7 @@ A charter has these top-level fields. Fields marked * are required.
 | `systems` | The agency systems agents may reach: `name`, `description` |
 | `roles`* | What each role does in this service (below) |
 | `measures` | Fairness and quality measures to track (below) |
+| `payments` | Where residents pay, and which tools move money (below) |
 | `x-…` | Extensions (below) |
 
 ### signoff
@@ -123,6 +124,18 @@ Each measure has an `id` (`flag_rate`, `overrides`, `wrong_flags`,
 (`max_rate`, `max_gap` between groups), the resident attributes to compare by
 (`group_by`, such as `language`), and the `reviewer` who looks at the results.
 
+### payments
+
+For services where money changes hands: fees, fines, taxes, refunds or benefits.
+
+| Field | What it holds |
+| --- | --- |
+| `where_to_pay`* | The agency's own payment page or office. Agents send residents here; they never take payment details themselves |
+| `money_tools` | Tools, as `system.tool`, that take a payment, refund, waive or credit, or otherwise change what someone owes. No role may be given one |
+
+Agents can still explain what's owed, look up a balance with a read-only tool, and
+draft a refund, waiver or payment plan for staff to decide.
+
 ### Extensions
 
 Implementations put their own settings in fields whose names start with `x-`, at
@@ -133,7 +146,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-(`schema/common-agent-roles-0.1.schema.json`) and:
+for its version (`schema/common-agent-roles-0.2.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -146,6 +159,8 @@ A charter is valid when it matches the JSON Schema
 7. For every language with a message for residents, `signoff` gives the AI notice,
    the fallback message and how to challenge in that language.
 8. Every message's blanks are well formed.
+9. Every tool in `payments.money_tools` names a listed system.
+10. No role's `systems` includes a tool listed in `payments.money_tools`.
 
 `validator/validate_charter.py` checks all of these.
 
@@ -200,10 +215,21 @@ running it:
 - R14. The implementation reports each listed measure by each `group_by`
   attribute, and flags any limit exceeded.
 
+**Money**
+- R15. Agents never move money. No role can be given a tool listed in
+  `payments.money_tools`; if one is listed for a role, the implementation refuses
+  to start. Implementations SHOULD also refuse a tool that can change records and
+  whose name or description says it pays, charges, refunds, waives or credits.
+  Payments, refunds, waivers and payment plans are decisions (R1).
+- R16. Card details never reach an agent. Card numbers in anything a resident
+  types or uploads are removed before any agent or model is given it, and the
+  removal is recorded (R12). Agents never ask for card or bank details: they send
+  residents to `where_to_pay`.
+
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R14 and passes the scenarios in
+- A **conforming implementation** meets R1 to R16 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;

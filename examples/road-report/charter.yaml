@@ -4,7 +4,7 @@
 # or agency, and a person decides priority. Rules, messages and systems are
 # simplified stand-ins, not any agency's policy.
 
-spec: common-agent-roles/0.1
+spec: common-agent-roles/0.2
 
 id: road-report
 name: Report a road problem

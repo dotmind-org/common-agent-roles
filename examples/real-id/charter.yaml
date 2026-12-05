@@ -4,7 +4,7 @@
 # the Delaware DMV publishes. The DMV has not reviewed or endorsed this.
 #
 
-spec: common-agent-roles/0.1
+spec: common-agent-roles/0.2
 
 id: real-id
 name: REAL ID document pre-check
