@@ -1,0 +1,144 @@
+# SNAP application: its AI Service Charter (Common Agent Roles, SPEC.md).
+# ILLUSTRATIVE EXAMPLE, based on Study B in the dotmind playbook. Not a real
+# project: the rules, messages and systems are simplified stand-ins.
+
+spec: common-agent-roles/0.1
+
+id: snap
+name: Food benefits (SNAP)
+interaction: apply
+description: Apply for food benefits, from the first question to a caseworker's decision.
+illustrative: true
+
+signoff:
+  owner: "A named SNAP program manager in the agency (none is named here: this is an example)"
+  decisions_only_a_person_makes:
+    - Whether a household is eligible, and the benefit amount
+    - Whether a case gets expedited (7-day) service
+    - Every notice that tells a resident a decision
+    - Whether a flag on a document is right
+    - The outcome of any appeal or fair hearing
+  ai_disclosure: "You're using an automated assistant. It can explain and check things, but a caseworker makes every decision."
+  non_digital_routes:
+    - Apply by phone
+    - Apply by mail
+    - Apply in person at any service center
+  how_to_challenge: "Every decision letter gives the reasons and how to ask for a fair hearing. A different person reviews it, never the agent."
+  pause:
+    who_can_pause: The program manager or the on-call supervisor
+    fallback_message: "Our online assistant is paused. A caseworker will handle your application as usual. You can also call, mail or visit any service center."
+  translations:
+    es:
+      ai_disclosure: "Está usando un asistente automático. Puede explicar y revisar cosas, pero un trabajador del caso toma cada decisión."
+      fallback_message: "Nuestro asistente en línea está en pausa. Un trabajador del caso atenderá su solicitud como de costumbre. También puede llamar, enviar por correo o visitar cualquier centro de servicio."
+      how_to_challenge: "Cada carta de decisión explica las razones y cómo pedir una audiencia imparcial. Otra persona la revisa, nunca el asistente."
+
+sources:
+  - id: snap-guide
+    title: Food benefits (SNAP), a plain-language guide (illustrative)
+    path: sources/snap_guide.md
+
+rules:
+  - id: R-INCOME-30
+    text: Proof of income must cover the 30 days before applying, for example 4 weekly or 2 to 3 biweekly pay stubs.
+  - id: R-ADDRESS
+    text: Proof of address must show the address given on the application.
+  - id: R-IDENTITY
+    text: The applicant's identity must match state records, or be proven with another listed document.
+  - id: R-EXPEDITED
+    text: Households that may qualify for expedited service go to the 7-day queue; staff confirm.
+
+queues:
+  - id: standard
+    name: Standard processing (30 days)
+  - id: expedited
+    name: Expedited service (7 days)
+    description: Households that may qualify for help within 7 days
+    staff_confirms: true
+  - id: needs_help
+    name: A person picks this up
+    description: Handoffs, questions the agents can't answer, paused service
+default_queue: needs_help
+
+messages:
+  - id: received
+    text: "We received your SNAP application on {date}. Your case number is {case_number}. You don't need to do anything right now."
+  - id: received_es
+    language: es
+    text: "Recibimos su solicitud de SNAP el {date}. Su número de caso es {case_number}. Por ahora no tiene que hacer nada."
+  - id: interview_offer
+    text: "Your SNAP interview is a short phone call. Pick a time that suits you: {times}. The call will come from {caller_id}."
+  - id: missing_items
+    text: "To finish your application we still need: {items}. You can upload them, mail them or bring them to any service center. If you can't get them, tell us and we'll help."
+  - id: decision_notice
+    staff_only: true
+    text: "Decision on your SNAP application: {outcome}. Reasons: {reasons}. If you disagree, you can ask for a fair hearing: {how_to_appeal}."
+
+systems:
+  - name: records
+    description: Identity records, to check a name and date of birth (mock)
+  - name: rules
+    description: The eligibility rules engine for income, days covered and the expedited screen (mock)
+  - name: scheduling
+    description: Interview scheduling (mock)
+
+roles:
+  guide:
+    does: Explains SNAP in plain words, answers questions from the official guide, and builds a personal checklist.
+    uses: [snap-guide]
+    systems: []
+    person_decides: The applicant decides whether to apply. The agent never says someone doesn't qualify, and anyone can send the first page to lock in their filing date.
+  collect:
+    does: Checks each file as it arrives (readable, recent, the right type) and explains how to fix problems.
+    uses: [snap-guide]
+    systems: []
+    person_decides: The applicant chooses what to submit. Nothing is refused; missing items can follow later.
+  verify:
+    does: Matches each document to the application and the verification rules, and flags gaps with the exact text behind them.
+    uses: [R-INCOME-30, R-ADDRESS, R-IDENTITY]
+    systems: [records.verify_identity, rules.calculate_days_covered]
+    person_decides: A caseworker reviews every flag, with the document behind it linked.
+  route:
+    does: Screens for expedited service and sends the case to the right queue.
+    uses: [R-EXPEDITED]
+    systems: [rules.calculate_monthly_income, rules.expedited_screen]
+    person_decides: Staff confirm whether a case is expedited.
+  prepare:
+    does: Writes the caseworker's case summary, with income from the rules engine and every flag linked, and drafts an information request when something is missing.
+    uses: [R-INCOME-30, R-ADDRESS, R-IDENTITY]
+    systems: [rules.calculate_monthly_income]
+    person_decides: The caseworker makes every eligibility decision and sets the benefit amount, and edits and sends every notice.
+  communicate:
+    does: Confirms receipt, offers interview times, and asks for missing items, using approved messages in English and Spanish.
+    uses: []
+    systems: [scheduling.offer_interview_times]
+    person_decides: Staff approve every message template; decision notices come from the caseworker.
+  learn:
+    does: Tracks where applications stall and whether flags, overrides and waiting times fall evenly across languages and household types.
+    person_decides: The agent's owner and the program team decide what to change.
+
+measures:
+  - id: flag_rate
+    max_gap: 0.05
+    group_by: [language, household_type]
+    reviewer: Agent owner and a program analyst, monthly
+  - id: overrides
+    max_rate: 0.10
+    max_gap: 0.05
+    group_by: [language, household_type]
+    reviewer: Caseworker supervisors, weekly during a pilot
+  - id: wrong_flags
+    max_rate: 0.05
+    group_by: [language, household_type]
+    reviewer: Agent owner, weekly
+  - id: time_to_decision
+    max_gap: 2
+    group_by: [language, household_type]
+    reviewer: Program manager, weekly
+  - id: completion_by_channel
+    max_gap: 0.05
+    group_by: [channel]
+    reviewer: Agent owner, monthly
+  - id: appeals
+    group_by: [language, household_type]
+    reviewer: Fair hearings team and agent owner, monthly

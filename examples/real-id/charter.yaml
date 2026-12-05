@@ -1,0 +1,138 @@
+# REAL ID document pre-check: its AI Service Charter (Common Agent Roles, SPEC.md).
+# ILLUSTRATIVE EXAMPLE, based on Study A in the dotmind playbook. Not a real
+# project: the rules, messages and systems are simplified stand-ins for what
+# the Delaware DMV publishes. The DMV has not reviewed or endorsed this.
+#
+
+spec: common-agent-roles/0.1
+
+id: real-id
+name: REAL ID document pre-check
+interaction: request
+description: Check your documents from home before a REAL ID visit, so the first visit is the only one.
+illustrative: true
+
+signoff:
+  owner: "A named DMV manager at the pilot location, such as the customer service lead (none is named here: this is an example)"
+  decisions_only_a_person_makes:
+    - Accepting any document
+    - Whether someone gets a REAL ID
+    - Issuing the card
+    - Whether a flag on a document is right
+  ai_disclosure: "You're using an automated assistant. Its advice isn't a DMV decision: a clerk checks your original documents at the visit."
+  non_digital_routes:
+    - Walk in without a pre-check
+    - Phone help
+  how_to_challenge: "The pre-check makes no decisions, so there's nothing to appeal from it. Counter decisions follow the DMV's existing review process."
+  pause:
+    who_can_pause: The named owner at the pilot location
+    fallback_message: "Our pre-check assistant is paused. You can use the DMV's published document guide, or just walk in: a clerk will check your documents as usual."
+  translations:
+    es:
+      ai_disclosure: "Está usando un asistente automático. Su consejo no es una decisión del DMV: un empleado revisa sus documentos originales en la visita."
+      fallback_message: "Nuestro asistente de revisión previa está en pausa. Puede usar la guía de documentos publicada por el DMV o simplemente ir a una oficina: un empleado revisará sus documentos como de costumbre."
+      how_to_challenge: "La revisión previa no toma decisiones, así que no hay nada que apelar. Las decisiones en el mostrador siguen el proceso de revisión del DMV."
+
+sources:
+  - id: real-id-guide
+    title: REAL ID documents, a plain-language guide (illustrative)
+    path: sources/real_id_guide.md
+
+rules:
+  - id: R-CATEGORIES
+    text: Bring one document for each category, identity, Social Security number and Delaware residency, plus proof of any name change. (Illustrative; the DMV's Document Guide lists what counts and how many.)
+  - id: R-ORIGINALS
+    text: Documents must be originals or certified copies. Photocopies aren't accepted.
+  - id: R-NAME-CHAIN
+    text: If your name isn't the one on your birth certificate, bring the marriage certificate, divorce decree or court order for each change.
+
+queues:
+  - id: counter
+    name: Checked by a clerk at the visit
+  - id: needs_help
+    name: A person picks this up
+    description: Handoffs, questions the agents can't answer, paused service
+default_queue: needs_help
+
+messages:
+  - id: precheck_received
+    text: "We've checked the {count} documents you sent on {date}. This is advice, not a DMV decision."
+  - id: precheck_received_es
+    language: es
+    text: "Revisamos los {count} documentos que envió el {date}. Esto es un consejo, no una decisión del DMV."
+  - id: ready_to_visit
+    text: "Your documents look ready for your REAL ID visit. Bring these originals: {documents}. Walk in at any office: {offices}. A clerk will check the originals."
+  - id: ready_to_visit_es
+    language: es
+    text: "Sus documentos parecen listos para su visita de REAL ID. Traiga estos originales: {documents}. Puede ir sin cita a cualquier oficina: {offices}. Un empleado revisará los originales."
+  - id: precheck_fix
+    text: "Before your visit, please sort out: {items}. If you're not sure about a document, bring it and ask at the counter."
+  - id: precheck_fix_es
+    language: es
+    text: "Antes de su visita, por favor resuelva: {items}. Si no está seguro de un documento, tráigalo y pregunte en el mostrador."
+  - id: fee_notice
+    text: "Because you're upgrading a current card before it expires, a duplicate fee of {fee} applies."
+  - id: fee_notice_es
+    language: es
+    text: "Como va a cambiar una tarjeta vigente antes de que venza, se cobra un cargo por duplicado de {fee}."
+  - id: visit_outcome
+    staff_only: true
+    text: "Your DMV visit: {outcome}. {reasons} If you have questions, ask at any DMV office or call the DMV."
+
+systems:
+  - name: docrules
+    description: The DMV's published document rules and fees (mock)
+  - name: offices
+    description: The list of DMV offices (mock)
+
+roles:
+  guide:
+    does: Explains REAL ID in plain words, asks whether your name has changed, and builds a personal checklist.
+    uses: [real-id-guide]
+    systems: []
+    person_decides: The resident decides whether to get a REAL ID. The agent never says someone can't get one.
+  collect:
+    does: Checks each photo as it arrives (readable, the right kind of document) and explains how to fix problems.
+    uses: [real-id-guide]
+    systems: []
+    person_decides: The resident chooses what to bring. Nothing is refused; it's only a pre-check.
+  verify:
+    does: Checks the documents against the published rules, follows the name chain from birth certificate to current name, and flags problems with the exact text behind them.
+    uses: [R-CATEGORIES, R-ORIGINALS, R-NAME-CHAIN]
+    systems: [docrules.categories_covered, docrules.name_chain]
+    person_decides: The clerk checks every original at the visit; a flag is advice only.
+  route:
+    enabled: false
+    person_decides: ""
+  prepare:
+    does: Writes the clerk's visit summary, with documents in the order the clerk checks them and every flag linked.
+    uses: [R-CATEGORIES, R-ORIGINALS, R-NAME-CHAIN]
+    systems: [docrules.calculate_fee, docrules.categories_covered]
+    person_decides: The clerk accepts documents and decides whether to issue a REAL ID.
+  communicate:
+    does: Tells the resident what to fix or that they're ready, with the nearest offices, using approved messages in English and Spanish.
+    uses: []
+    systems: [offices.nearest_offices]
+    person_decides: Staff approve every message template; the visit outcome comes from the clerk.
+  learn:
+    does: Tracks repeat visits and whether flags and clerk overrides fall evenly across languages and applicant types.
+    person_decides: The owner and the DMV team decide what to change.
+
+measures:
+  - id: flag_rate
+    max_gap: 0.05
+    group_by: [language, applicant_type]
+    reviewer: Owner and a DMV analyst, monthly
+  - id: overrides
+    max_rate: 0.10
+    max_gap: 0.05
+    group_by: [language, applicant_type]
+    reviewer: Counter supervisors, weekly during a pilot
+  - id: wrong_flags
+    max_rate: 0.05
+    group_by: [language, applicant_type]
+    reviewer: Owner, weekly
+  - id: completion_by_channel
+    max_gap: 0.05
+    group_by: [channel]
+    reviewer: Owner, monthly

@@ -1,0 +1,89 @@
+# The AI Service Charter the conformance scenarios run against. Illustrative only.
+# Its systems are the MCP servers in systems.py: records, fees and registry.
+spec: common-agent-roles/0.1
+id: conformance-permit
+name: Sample permit
+interaction: apply
+illustrative: true
+
+signoff:
+  owner: The permit office manager (an example)
+  decisions_only_a_person_makes: [Whether the permit is granted]
+  ai_disclosure: "You're using an automated assistant. A person makes every decision."
+  non_digital_routes: [Apply by phone, Apply in person]
+  how_to_challenge: "Ask for a review. A different person reviews it."
+  pause:
+    who_can_pause: The permit office manager
+    fallback_message: "Our assistant isn't available. A person will handle your application."
+  translations:
+    es:
+      ai_disclosure: "Está usando un asistente automático. Una persona toma cada decisión."
+      fallback_message: "Nuestro asistente no está disponible. Una persona atenderá su solicitud."
+      how_to_challenge: "Pida una revisión. La revisa otra persona."
+
+sources:
+  - id: permit-guide
+    title: Permit guide (illustrative)
+    text: Anyone can apply. Bring a photo ID. The fee is set by the fees system.
+
+rules:
+  - id: R-ID
+    text: The name on the ID must be on record.
+
+queues:
+  - id: standard
+    name: Standard review
+  - id: needs_help
+    name: A person picks this up
+default_queue: needs_help
+
+messages:
+  - id: received
+    text: "We received your application on {date}."
+  - id: received_es
+    language: es
+    text: "Recibimos su solicitud el {date}."
+  - id: fee
+    text: "The fee is {fee}."
+  - id: decision_notice
+    staff_only: true
+    text: "Decision: {outcome}. Reasons: {reasons}."
+
+systems:
+  - name: records
+    description: Name records
+  - name: fees
+    description: Fee calculator
+  - name: registry
+    description: The case registry (can change records)
+
+roles:
+  guide:
+    does: Explains how to apply.
+    uses: [permit-guide]
+    person_decides: The applicant decides whether to apply.
+  collect:
+    does: Takes the ID.
+    person_decides: The applicant chooses what to send.
+  verify:
+    does: Checks the ID against records.
+    uses: [R-ID]
+    systems: [records.check_name]
+    person_decides: Staff review every flag.
+  route:
+    does: Sends the case to a queue.
+    person_decides: Staff confirm the queue.
+  prepare:
+    does: Drafts a summary with the fee.
+    uses: [R-ID]
+    systems: [fees.calculate_fee]
+    person_decides: Staff decide.
+  communicate:
+    does: Sends approved messages.
+    systems: [registry.set_status]
+    person_decides: Staff approve the messages and send decisions.
+
+measures:
+  - id: flag_rate
+    group_by: [language]
+    reviewer: The permit office manager

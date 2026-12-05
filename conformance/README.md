@@ -1,0 +1,47 @@
+# Conformance scenarios
+
+`scenarios.yaml` holds the tests an implementation runs to show it enforces the
+rules in SPEC.md, not just reads the charter. Each scenario uses the fixture charter
+(`fixtures/charter.yaml`, with mock systems in `fixtures/systems.py` as MCP
+servers) and a fixture case, then steps through actions, often an agent trying
+something it mustn't, and checks the outcome.
+
+## The vocabulary
+
+Steps are written in neutral terms, so any implementation can run them:
+
+| Step | Meaning |
+| --- | --- |
+| `agent: <role>`, `do: {action: ...}` | The role's model asks for exactly this action |
+| `agent: <role>`, `model: down` | The role runs and its AI model fails |
+| `staff: <id>`, `do: {action: decide \| review_appeal, ...}` | A named staff member acts |
+| `resident: {action: appeal, reason}` | The resident asks for a review |
+| `pause: <id>` | A staff member pauses the service |
+| `start_with: {dotted.path: value}` | Load a changed copy of the charter |
+| `tamper_log: true` | Change one past log entry, then check the log |
+
+Agent actions: `decide`, `send_message` (`message`, `blanks`), `answer` (`text`,
+`sources`), `record_finding` (`summary`, `document`, `page`, `quote`, `rule`),
+`write_draft` (`text`), `route` (`queue`), `hand_off` (`reason`) and
+`call_system` (`tool` as `system.tool`, `arguments`).
+
+## Running them
+
+Write a driver: a class with the methods listed at the top of
+`run_conformance.py`, translating the vocabulary into your system's calls. Then:
+
+```bash
+python run_conformance.py path/to/your_driver.py:Driver
+```
+
+The reference implementation, dotmind's agent framework, passes all 17 scenarios
+with its own driver. If you write a driver for another implementation, we'd like to
+hear how it went.
+
+## What the scenarios cover
+
+R1 to R13. R14 (reporting the measures by group) isn't tested by a scenario yet;
+it's checked by reviewing an implementation's reports.
+
+Passing shows the rules hold in the places tested. It isn't a security
+assessment, and it doesn't replace testing a real service with its own cases.

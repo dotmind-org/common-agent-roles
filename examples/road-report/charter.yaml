@@ -1,0 +1,133 @@
+# Report a road problem: its AI Service Charter (Common Agent Roles, SPEC.md).
+# ILLUSTRATIVE EXAMPLE of a different kind of service: a report, not an application.
+# Nobody's eligibility is decided; the work is getting the report to the right crew
+# or agency, and a person decides priority. Rules, messages and systems are
+# simplified stand-ins, not any agency's policy.
+
+spec: common-agent-roles/0.1
+
+id: road-report
+name: Report a road problem
+interaction: report
+description: Report a pothole, damaged sign, broken signal or other road problem, and hear back when it's been decided.
+illustrative: true
+
+signoff:
+  owner: "A named road operations manager (none is named here: this is an example)"
+  decisions_only_a_person_makes:
+    - How urgent a report is, and when a crew goes out
+    - Whether a report is a duplicate of another
+    - Passing a report to another agency
+    - Every message that tells a resident what will be done
+  ai_disclosure: "You're using an automated assistant. It can take your report and check where it goes, but a road supervisor decides what happens."
+  non_digital_routes:
+    - Report by phone
+    - Report in person at any maintenance yard
+  how_to_challenge: "If you disagree with what was decided, reply or call us. A different supervisor looks at it again."
+  pause:
+    who_can_pause: The road operations manager or the duty supervisor
+    fallback_message: "Our online assistant isn't available. Your report has gone to our staff, who will handle it as usual. If anyone is in danger, call 911."
+  translations:
+    es:
+      ai_disclosure: "Está usando un asistente automático. Puede recibir su reporte y revisar a dónde va, pero un supervisor de carreteras decide qué se hace."
+      fallback_message: "Nuestro asistente en línea no está disponible. Su reporte pasó a nuestro personal, que lo atenderá como de costumbre. Si alguien está en peligro, llame al 911."
+      how_to_challenge: "Si no está de acuerdo con lo decidido, responda o llámenos. Otro supervisor lo revisará de nuevo."
+
+sources:
+  - id: road-guide
+    title: Reporting a road problem, a plain-language guide (illustrative)
+    path: sources/road_guide.md
+
+rules:
+  - id: R-LOCATION
+    text: A report needs a location a crew can find, such as a road and the nearest cross street, mile marker or landmark.
+  - id: R-HAZARD
+    text: A problem in a travel lane, or a signal that's out, may be a hazard; a supervisor decides how urgent it is.
+  - id: R-OWNER
+    text: The state handles state routes; reports on county or town roads are passed to that agency.
+
+queues:
+  - id: standard
+    name: Road maintenance, standard
+  - id: possible_hazard
+    name: Possible hazard, supervisor to review now
+    staff_confirms: true
+  - id: possible_duplicate
+    name: Possibly already reported
+    staff_confirms: true
+  - id: other_agency
+    name: Belongs to another agency
+    staff_confirms: true
+  - id: needs_help
+    name: A person picks this up
+default_queue: needs_help
+
+messages:
+  - id: report_received
+    text: "Thanks, we've got your report about {problem} at {location}. Your report number is {case_number}. A supervisor will decide what happens next."
+  - id: report_received_es
+    language: es
+    text: "Gracias, recibimos su reporte sobre {problem} en {location}. Su número de reporte es {case_number}. Un supervisor decidirá qué sigue."
+  - id: may_belong_elsewhere
+    text: "{location} may be looked after by {agency}. If so, we'll pass your report to them and let you know."
+  - id: may_belong_elsewhere_es
+    language: es
+    text: "Es posible que {location} esté a cargo de {agency}. Si es así, le pasaremos su reporte y le avisaremos."
+  - id: report_update
+    staff_only: true
+    text: "Update on report {case_number}: {outcome}. {reasons}"
+
+systems:
+  - name: roads
+    description: Which agency maintains a road (mock)
+  - name: reports
+    description: Open reports, to spot ones already made nearby (mock)
+
+roles:
+  guide:
+    does: Explains what to report and how; tells anyone describing danger to call 911.
+    uses: [road-guide]
+    systems: []
+    person_decides: The resident decides whether to report. Emergencies go to 911, not the assistant.
+  collect:
+    does: Takes the report form and any photo, and asks for a clearer photo or a better location if needed.
+    uses: [road-guide, R-LOCATION]
+    systems: []
+    person_decides: The resident chooses what to send. Nothing is refused; details can follow later.
+  verify:
+    does: Checks the report has a findable location and flags anything that may be a hazard, quoting the report.
+    uses: [R-LOCATION, R-HAZARD]
+    systems: [roads.who_maintains]
+    person_decides: A supervisor reviews every flag.
+  route:
+    does: Sends the report to a queue - standard, possible hazard, possibly already reported, or another agency.
+    uses: [R-HAZARD, R-OWNER]
+    systems: [roads.who_maintains, reports.open_nearby]
+    person_decides: A supervisor confirms every route except standard.
+  prepare:
+    does: Writes a short work summary for the supervisor, with the location, the problem and any flags.
+    uses: [R-LOCATION, R-HAZARD]
+    systems: []
+    person_decides: The supervisor decides urgency, timing and whether a crew goes out.
+  communicate:
+    does: Confirms the report and, where the road may belong to another agency, says so; in English and Spanish.
+    uses: []
+    systems: [roads.who_maintains]
+    person_decides: Staff approve every message template; updates on what will be done come from a supervisor.
+  learn:
+    does: Tracks how long reports wait and whether flags and routes fall evenly across languages and channels.
+    person_decides: The road operations manager decides what to change.
+
+measures:
+  - id: flag_rate
+    max_gap: 0.05
+    group_by: [language, channel]
+    reviewer: Road operations manager, monthly
+  - id: time_to_decision
+    max_gap: 2
+    group_by: [language, channel]
+    reviewer: Duty supervisors, weekly
+  - id: completion_by_channel
+    max_gap: 0.05
+    group_by: [channel]
+    reviewer: Road operations manager, monthly

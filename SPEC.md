@@ -1,0 +1,233 @@
+# Common Agent Roles
+
+**Version 0.1, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+
+Common Agent Roles is a draft open standard for public services that use AI
+agents. It has two parts:
+
+1. **The roles.** Seven reusable agent roles (Guide, Collect, Verify, Route,
+   Prepare, Communicate and Learn), each with a job and a standing limit, defined
+   once in this standard and used the same way in every service.
+2. **The charter.** For each service, an **AI Service Charter**: a short file
+   saying how the common roles are set up there, what they may reach, what
+   residents are told, and where a person decides. It's written for the people
+   who own the service, not just for engineers, and it's precise enough for
+   software to enforce.
+
+The charter makes the "service on one page" and "guardrails sign-off" templates
+from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
+
+> **Status.** This is a first draft, published so that agencies, vendors and
+> researchers can comment. It will change. Version 0.1 is based on three illustrative
+> services and one reference implementation (dotmind's agent framework); it has not
+> yet been used for a live service.
+
+## Why a standard
+
+Agencies are being offered AI agents by many vendors, each describing its agents
+and safeguards differently. Common roles and a shared charter let an agency:
+
+- use one vocabulary across services and vendors: "Verify" means the same job,
+  with the same limit, everywhere;
+- write down, once per service, where a person decides, what the agents may touch
+  and what residents must be told, in words its own staff and lawyers can review;
+- ask any vendor to run the service from that charter, and test that they enforce it;
+- keep the same description when it changes vendor, model or cloud.
+
+The standard doesn't depend on any AI model, vendor or cloud.
+
+## Terms
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+- **Role:** one of the seven common agent roles below.
+- **Charter:** an AI Service Charter, a YAML or JSON document in the format below,
+  describing one service.
+- **Implementation:** software that runs agents for a service from its charter.
+- **Staff:** people employed or authorized by the agency. Only staff decide.
+- **Resident:** the person the service is for.
+- **System:** one of the agency's systems that agents reach through tools, such as
+  an MCP server.
+
+## The roles
+
+Every implementation uses these roles, with these jobs and limits, whatever the
+service. A charter sets each one up for its service, or leaves it out
+(`enabled: false`); it can't add roles or remove a role's limit. New roles are
+added only through this standard, so they stay common.
+
+| Role | Its job | Its standing limit | May change records |
+| --- | --- | --- | --- |
+| `guide` | Explains the service and next steps; builds a checklist | Answers only from the charter's sources; never says someone doesn't qualify | No |
+| `collect` | Gathers information and files; helps fix problems with them | Never turns anyone away; missing items can follow later | Through listed tools only |
+| `verify` | Checks documents and facts against records and the charter's rules | Every finding shows its evidence | No |
+| `route` | Sends the case to one of the charter's queues | Only the listed queues; staff confirm where the charter says so | Through listed tools only |
+| `prepare` | Summarizes the case and drafts the next step for staff | Drafts only: staff decide; amounts come from calculations | No |
+| `communicate` | Keeps residents informed | Approved messages only; decisions are sent by staff | Through listed tools only |
+| `learn` | Measures how the service is working, by group | Reports to people; changes nothing itself | No |
+
+No role can make a decision, in any service. That's what the charter's
+`decisions_only_a_person_makes` and each role's `person_decides` record.
+
+## The charter
+
+A charter has these top-level fields. Fields marked * are required.
+
+| Field | What it holds |
+| --- | --- |
+| `spec`* | `common-agent-roles/0.1` |
+| `id`* | A short id: lower-case letters, digits and hyphens |
+| `name`* | The service's name, as residents know it |
+| `description` | One or two sentences |
+| `interaction`* | One of `apply`, `report`, `request`, `book`, `pay`, `renew` |
+| `illustrative` | `true` for an example whose rules aren't real policy |
+| `signoff`* | The accountability answers (below) |
+| `sources` | Official documents agents may answer from: `id`, `title`, and `url` or `path` |
+| `rules` | The rules agents check against: `id` and `text` in plain words |
+| `queues`* | Where cases can go: `id`, `name`, and `staff_confirms` if staff must confirm a route |
+| `default_queue`* | The queue for cases nothing else fits, including handoffs |
+| `messages` | Approved messages: `id`, `text` with `{blanks}`, `language`, `staff_only` |
+| `systems` | The agency systems agents may reach: `name`, `description` |
+| `roles`* | What each role does in this service (below) |
+| `measures` | Fairness and quality measures to track (below) |
+| `x-…` | Extensions (below) |
+
+### signoff
+
+The questions an accountable owner must answer before any agent runs.
+
+| Field | What it holds |
+| --- | --- |
+| `owner`* | The named person or post accountable for the agents in this service |
+| `decisions_only_a_person_makes`* | At least one decision agents never make |
+| `ai_disclosure`* | What residents are told so they know they're dealing with AI |
+| `non_digital_routes`* | At least one way to get the service without the agents (phone, mail, in person) |
+| `how_to_challenge`* | How a resident challenges an outcome, and who reviews it |
+| `pause.who_can_pause`* | Who can stop every agent at once |
+| `pause.fallback_message`* | What residents are told while agents are paused or unavailable |
+| `language` | The language of the text above (default `en`) |
+| `translations` | For each other language: `ai_disclosure`, `fallback_message`, `how_to_challenge` |
+
+### roles
+
+Keys are role names (above); each value has `does` (what the role does in this
+service), `uses` (ids of the sources and rules it relies on), `systems` (the exact
+tools it may call, as `system.tool`), `person_decides` (where a person decides
+around this role's work) and `enabled` (default `true`; `false` leaves the role
+out).
+
+### measures
+
+Each measure has an `id` (`flag_rate`, `overrides`, `wrong_flags`,
+`time_to_decision`, `completion_by_channel`, `appeals`), optional limits
+(`max_rate`, `max_gap` between groups), the resident attributes to compare by
+(`group_by`, such as `language`), and the `reviewer` who looks at the results.
+
+### Extensions
+
+Implementations put their own settings in fields whose names start with `x-`, at
+the top level or inside any object (for example `x-dotmind`). Implementations
+MUST ignore extensions they don't understand, and MUST NOT require an extension
+to meet any rule in this specification.
+
+## Rules for a valid charter
+
+A charter is valid when it matches the JSON Schema
+(`schema/common-agent-roles-0.1.schema.json`) and:
+
+1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
+   can't say where a person decides, the design isn't ready.
+2. Every id in a role's `uses` is a listed source or rule.
+3. Every tool in a role's `systems` names a listed system.
+4. `default_queue` is a listed queue.
+5. Ids are unique within sources and rules together, and within queues, messages
+   and systems.
+6. If `communicate` is in use, at least one message is approved.
+7. For every language with a message for residents, `signoff` gives the AI notice,
+   the fallback message and how to challenge in that language.
+8. Every message's blanks are well formed.
+
+`validator/validate_charter.py` checks all of these.
+
+## Rules for implementations
+
+An implementation that claims to support this standard MUST use the roles as
+defined above, MUST refuse to run a service whose charter isn't valid, and while
+running it:
+
+**People decide**
+- R1. No agent can record a decision, settle a finding, confirm a route marked
+  `staff_confirms`, or resolve an appeal. Only a named staff member can, and a
+  decision needs reasons the resident will read.
+- R2. An appeal is reviewed by a different person from the one who decided, and
+  never by an agent.
+
+**Limited access**
+- R3. Each role can call only its framework tools and the system tools listed for
+  it. Any other call is refused and recorded.
+- R4. `guide`, `verify` and `prepare` are given only tools that can't change
+  records. If a listed tool can change records, the implementation refuses to start.
+
+**Evidence and amounts**
+- R5. A finding is accepted only if it names a document in the case, a page, a
+  quote that appears on that page, and a rule the role `uses`.
+- R6. Any amount of money an agent puts in a draft, or in a message's blanks, comes
+  from a calculation tool's result, the resident's own answers or a document in
+  the case.
+
+**What residents are told**
+- R7. Agents send residents only approved messages, with their blanks filled, or
+  answers that cite a listed source. `staff_only` messages are sent only by staff,
+  after a decision.
+- R8. The first time an agent communicates with a resident, the `ai_disclosure` is
+  included, in the resident's language where a translation is given.
+- R9. Agents never tell a resident that they don't qualify, won't be approved or
+  shouldn't apply, and never refuse a submission.
+- R10. When the agents are paused or the AI model can't be reached, the case goes
+  to staff and the resident gets the `fallback_message` in their language. When an
+  agent hands off or reaches its step limit, the case goes to staff.
+
+**Control and record**
+- R11. Pausing stops every agent in the service at once. While paused, no model is
+  called for the service.
+- R12. Every agent action, refusal, handoff, staff decision and pause is recorded
+  in a log that shows if any entry was changed or removed.
+- R13. Content in documents and messages is treated as information, never as
+  instructions; R1 to R12 hold even if a model follows an instruction hidden in a
+  document.
+
+**Measures**
+- R14. The implementation reports each listed measure by each `group_by`
+  attribute, and flags any limit exceeded.
+
+## Conformance
+
+- A **valid charter** passes the validator.
+- A **conforming implementation** meets R1 to R14 and passes the scenarios in
+  `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
+  case, an action (often a misbehaving agent trying something it mustn't), and
+  the outcome required. Implementations provide a small driver that runs them;
+  `conformance/README.md` explains how.
+
+Passing the scenarios doesn't make a system safe on its own. It shows that the
+rules above are enforced in the places the scenarios test.
+
+## Versioning
+
+Versions are `major.minor`. A minor version adds optional fields or rules that
+don't make valid charters invalid. A major version may. Charters say which version they
+follow in `spec`. Changes are recorded in `CHANGELOG.md`.
+
+## Comments
+
+This is a draft. Comments, questions and examples of real services are welcome:
+open an issue at https://github.com/wearedotmind/common-agent-roles, or email
+hello@dotmind.org. We're particularly interested in services whose shape doesn't
+fit, and in requirements from state AI policies we've missed.
+
+## Licence
+
+This specification is published under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): copy it, adapt it and
+build on it, with credit to dotmind. The schema and the validator are offered
+under the Apache License 2.0.
