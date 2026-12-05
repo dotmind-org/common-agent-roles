@@ -1,5 +1,14 @@
 # Changelog: Common Agent Roles
 
+## 0.5, draft for comment (December 2026)
+
+- Oversight: implementation rule R20. The service's owner and the people who can
+  pause it see how the agents are doing for any period: cases, each role's actions
+  and handoffs, refusals by rule, how often staff overruled an agent, model
+  failures, pauses and incidents. Counts only, exportable, and each view recorded.
+  Scenario C24.
+- No new charter fields. Charters for 0.1 to 0.4 stay valid.
+
 ## 0.4, draft for comment (December 2026)
 
 - Agent identity: implementation rule R19. Agents act under temporary credentials,

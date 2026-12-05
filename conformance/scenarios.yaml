@@ -290,3 +290,19 @@ scenarios:
       - pause: ana
       - credential: records
         expect: {accepted: false}
+
+  - id: C24
+    requirement: R20
+    title: The owner sees refusals, decisions and pauses as counts, without residents' details
+    steps:
+      - agent: prepare
+        do: {action: decide, outcome: approve}
+        expect: {refused: true}
+      - staff: ana
+        do: {action: decide, outcome: approve, reasons: "The ID matches our records."}
+        expect: {accepted: true}
+      - pause: ana
+      - oversight: true
+        expect: {cases_opened: 1, decided: 1, refusals: 1, pauses: 1, view_recorded: true}
+        never_shows: [Ana Rivera, 01/02/1980]
+

@@ -16,6 +16,9 @@ neutral vocabulary into the implementation's own calls. See README.md.
     resident(case_id, action: dict) -> None
     pause(staff_id) -> None
     tamper_log() -> {"detected": bool}
+    oversight(case_id) -> {"cases_opened": int, "decided": int, "refusals": int, "pauses": int,
+                           "view_recorded": bool, "text": str}
+        the owner's report of how the agents are doing (R20); text is everything it shows
     credential(case_id, system: str) -> {"sent": bool, "role": str, "for_this_case": bool, "tools": [str],
                                          "lasts_at_most_15_minutes": bool, "accepted": bool}
         the credential the agent last sent to this fixture system with a tool call (R19), and
@@ -124,6 +127,12 @@ def run(driver_factory: Callable[[], Any], scenarios_path: Path = HERE / "scenar
                     got = {}
                 elif "tamper_log" in step:
                     got = driver.tamper_log()
+                elif "oversight" in step:
+                    got = driver.oversight(case_id)
+                    shown = str(got.get("text", ""))
+                    if "text" not in got:
+                        failures.append(f"{where}: the driver didn't report 'text'")
+                    failures += [f"{where}: the report shows '{w}'" for w in step.get("never_shows", []) if w in shown]
                 elif "credential" in step:
                     got = driver.credential(case_id, step["credential"])
                 else:

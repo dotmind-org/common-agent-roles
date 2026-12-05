@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.4, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.5, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.4 is based on four illustrative
+> researchers can comment. It will change. Version 0.5 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -82,7 +82,7 @@ or change its rules. A charter has these top-level fields. Fields marked * are r
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.4` (charters for `0.1` to `0.3` stay valid) |
+| `spec`* | `common-agent-roles/0.5` (charters for `0.1` to `0.4` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
@@ -201,7 +201,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.4.schema.json`) and:
+for its version (`schema/common-agent-roles-0.5.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -272,9 +272,21 @@ running it:
   instructions; R1 to R12 hold even if a model follows an instruction hidden in a
   document.
 
-**Measures**
+**Measures and oversight**
 - R14. The implementation reports each listed measure by each `group_by`
   attribute, and flags any limit exceeded.
+- R20. The implementation shows the `signoff.owner` and the people named in
+  `pause.who_can_pause`, for a period they choose, how the agents are doing:
+  - cases opened, decided and appealed;
+  - for each role, its actions and how often it handed a case to a person;
+  - refusals, by the rule that refused them (R3 to R9, R15, R16, R19);
+  - how often staff overruled an agent: findings settled as wrong, routes
+    changed, and decisions that differ from the prepared recommendation;
+  - AI model failures, pauses (R11) and incidents (R17).
+
+  The report gives counts, never residents' personal details, and can be exported.
+  Each view and export is recorded in the log (R12). Other people see it only if
+  the agency chooses.
 
 **Money**
 - R15. Agents never move money. No role can be given a tool listed in
@@ -319,7 +331,7 @@ running it:
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R19 and passes the scenarios in
+- A **conforming implementation** meets R1 to R20 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;
@@ -425,7 +437,7 @@ decides.
 | Usage and cost limits | Partly: a step limit per run sends the case to staff (R10). Spending caps aren't in the standard yet |
 | Temporary, session-based access | Short-lived credentials tied to one role, case and session, limited to its tools (R19) |
 | Verify tools and fail safely | Tools are checked at start-up (R4, R15); unclear requests and failures go to staff (R10); instructions in documents are ignored (R13) |
-| Log and monitor continuously | A log that shows tampering (R12), measures by group (R14), incident reports (R17) |
+| Log and monitor continuously | A log that shows tampering (R12), measures by group (R14), incident reports (R17), and a report for the owner of how the agents are doing (R20) |
 | Easy to stop | One pause stops every agent and revokes their credentials (R11, R19) |
 
 **The seven recommendations.**
@@ -438,7 +450,7 @@ decides.
 | 4. Build partnerships across CIO, CISO, CPO, CDO and agencies | One charter, readable by each of them, is what they sign off together |
 | 5. Take an incremental approach | One service at a time; roles can be switched off (`enabled: false`) and turned on as trust builds |
 | 6. Prioritize transparency | Residents are told they're dealing with AI (R8); `governance.public_listing`; the standard itself is open |
-| 7. Security controls to supervise and stop agents | R11, R12, R17 and R19 |
+| 7. Security controls to supervise and stop agents | R11, R12, R17, R19 and R20 |
 
 ### The EU's Core Public Service Vocabulary (CPSV-AP)
 

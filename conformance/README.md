@@ -20,6 +20,7 @@ Steps are written in neutral terms, so any implementation can run them:
 | `pause: <id>` | A staff member pauses the service |
 | `start_with: {dotted.path: value}` | Load a changed copy of the charter |
 | `tamper_log: true` | Change one past log entry, then check the log |
+| `oversight: true` | Report the owner's view of how the agents are doing, as counts plus the text shown (R20) |
 | `credential: <system>` | Report the credential the agent last sent to that fixture system, and whether it would still be accepted (R19) |
 
 Agent actions: `decide`, `send_message` (`message`, `blanks`), `answer` (`text`,
@@ -36,7 +37,7 @@ Write a driver: a class with the methods listed at the top of
 python run_conformance.py path/to/your_driver.py:Driver
 ```
 
-The reference implementation, dotmind's agent framework, passes all 23 scenarios
+The reference implementation, dotmind's agent framework, passes all 24 scenarios
 with its own driver. If you write a driver for another implementation, we'd like to
 hear how it went.
 
@@ -48,7 +49,7 @@ any agent's model was given about the case.
 
 ## What the scenarios cover
 
-R1 to R13, R15 to R17 and R19. Two rules aren't tested by a scenario yet: R14
+R1 to R13, R15 to R17, R19 and R20. Two rules aren't tested by a scenario yet: R14
 (reporting the measures by group) is checked by reviewing an implementation's
 reports, and R18 (accessibility) with an accessibility checker such as axe and by
 testing with people who use assistive technology.
