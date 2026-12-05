@@ -1,5 +1,11 @@
 # Changelog: Common Agent Roles
 
+## Unreleased
+
+- Added "How this relates to other work" (informative): how a charter and the
+  rules meet the bounded autonomy and roadmap steps in the World Economic Forum's
+  readiness framework for agentic AI in government. No change to the format or rules.
+
 ## 0.1, draft for comment (December 2026)
 
 - First draft: seven common agent roles with their jobs and standing limits; the

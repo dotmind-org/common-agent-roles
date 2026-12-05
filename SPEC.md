@@ -218,6 +218,44 @@ Versions are `major.minor`. A minor version adds optional fields or rules that
 don't make valid charters invalid. A major version may. Charters say which version they
 follow in `spec`. Changes are recorded in `CHANGELOG.md`.
 
+## How this relates to other work
+
+This section is informative: it adds no rules.
+
+### The WEF readiness framework
+
+The World Economic Forum's report *Making Agentic AI Work for Government: A
+Readiness Framework* (April 2026, with Capgemini) helps a government decide **where**
+to use AI agents. It scores 70 core government functions on agentic AI potential
+against implementation complexity, and sets out six steps for a local roadmap.
+Common Agent Roles picks up **how**: once an agency has chosen where to start, a
+charter writes down how the agents work there, and the conformance scenarios test
+that a system keeps to it.
+
+The report's unit is a government *function*, a recurring workflow such as
+document processing. A charter describes one *service* that residents use, so a
+function may need several charters, one per service.
+
+The report asks for agents to work within **bounded autonomy**: a defined operating
+scope, human oversight, and transparency about decisions. Here is how a charter and
+the rules above meet that, and the report's roadmap steps:
+
+| The report asks for | In this standard |
+| --- | --- |
+| A defined operating scope | The roles' standing limits; each role's `systems` (R3); read-only roles (R4); approved messages only (R7) |
+| Human oversight, humans in the loop | `decisions_only_a_person_makes` and `person_decides`; only staff decide, with reasons (R1); appeals to someone else (R2) |
+| Escalation to a person | Handoffs, step limits, a paused or unreachable model: the case goes to staff (R10); the pause switch (R11) |
+| Transparency about decisions | `ai_disclosure` in each language (R8); `how_to_challenge`; reasons the resident reads (R1); evidence on every finding (R5) |
+| Audit trails | A log that shows if any entry was changed or removed (R12) |
+| Continuous monitoring, fair outcomes | `measures` by group, reviewed by a named person (R14); the `learn` role |
+| Address risks (roadmap step 2) | The `signoff`: a named owner answers the accountability questions before any agent runs |
+| Start with high-potential, low-risk work (step 4) | Choosing which service gets a charter first is the agency's call; the charter covers what comes after |
+| Test before you scale (step 5) | The conformance scenarios test the system; each service also needs its own test cases and a pilot |
+| Treat the framework as dynamic (step 6) | Charters are versioned files: revise and sign off again as rules, systems or measures change |
+
+This is dotmind's reading of how the two fit. The World Economic Forum and its
+partners haven't reviewed or endorsed this standard.
+
 ## Comments
 
 This is a draft. Comments, questions and examples of real services are welcome:
