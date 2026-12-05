@@ -42,7 +42,12 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 - **Role:** one of the seven common agent roles below.
 - **Charter:** an AI Service Charter, a YAML or JSON document in the format below,
-  describing one service.
+  describing one service. A charter doesn't create the service or change its rules;
+  those come from law and the agency's policy. It sets how AI agents may help with
+  the service, and a named owner signs it off. By convention the file is named
+  `charter.yaml`.
+- **Draft charter:** a charter no agency has signed off yet, such as one written
+  from public pages. It can be valid, but it isn't ready to run.
 - **Implementation:** software that runs agents for a service from its charter.
 - **Staff:** people employed or authorized by the agency. Only staff decide.
 - **Resident:** the person the service is for.
@@ -71,7 +76,9 @@ No role can make a decision, in any service. That's what the charter's
 
 ## The charter
 
-A charter has these top-level fields. Fields marked * are required.
+A charter is a published promise about one service: what AI agents may do in it,
+what residents are told, and where a person decides. It doesn't create the service
+or change its rules. A charter has these top-level fields. Fields marked * are required.
 
 | Field | What it holds |
 | --- | --- |
