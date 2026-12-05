@@ -224,34 +224,56 @@ This section is informative: it adds no rules.
 
 ### The WEF readiness framework
 
-The World Economic Forum's report *Making Agentic AI Work for Government: A
-Readiness Framework* (April 2026, with Capgemini) helps a government decide **where**
-to use AI agents. It scores 70 core government functions on agentic AI potential
-against implementation complexity, and sets out six steps for a local roadmap.
-Common Agent Roles picks up **how**: once an agency has chosen where to start, a
-charter writes down how the agents work there, and the conformance scenarios test
-that a system keeps to it.
+The World Economic Forum's insight report *Making Agentic AI Work for Government:
+A Readiness Framework* (April 2026, in collaboration with Capgemini) helps a
+government decide **where** to use AI agents. It scores 70 core government
+functions on agentic AI potential against implementation complexity, and sets out
+six steps for turning those global scores into a local roadmap. Common Agent Roles
+picks up **how**: once an agency has chosen where to start, a charter writes down
+how the agents work there, and the conformance scenarios test that a system keeps
+to it.
 
-The report's unit is a government *function*, a recurring workflow such as
-document processing. A charter describes one *service* that residents use, so a
-function may need several charters, one per service.
+The report concludes that adoption should be governed by **bounded autonomy**:
+defined agent operating scopes, explicit human escalation mechanisms and
+transparency around decisions, with outcomes and constraints defined upfront. A
+charter is a place to write those down for one service.
 
-The report asks for agents to work within **bounded autonomy**: a defined operating
-scope, human oversight, and transparency about decisions. Here is how a charter and
-the rules above meet that, and the report's roadmap steps:
+Three more points connect the two:
+
+- **Reuse.** The report argues for a function-based approach partly because it
+  supports a standardized, reusable operating model for deploying agents, with
+  shared components that can be used across organizations. Common roles with fixed
+  limits are one part of that model.
+- **Information work before judgement.** The report advises starting with functions
+  that present, aggregate or monitor information before ones where agents would
+  influence sensitive decisions, and rates eligibility assessment low for
+  readiness. The roles follow the same line inside a service: agents guide,
+  collect, verify, route and prepare, and a person makes the decision.
+- **The unit.** The report's unit is a *function*, a recurring workflow such as
+  document validation and processing. A charter describes one *service* that
+  residents use, which may draw on several functions. A function may need several
+  charters, one per service.
+
+How a charter and the rules above meet the report's guidance:
 
 | The report asks for | In this standard |
 | --- | --- |
-| A defined operating scope | The roles' standing limits; each role's `systems` (R3); read-only roles (R4); approved messages only (R7) |
-| Human oversight, humans in the loop | `decisions_only_a_person_makes` and `person_decides`; only staff decide, with reasons (R1); appeals to someone else (R2) |
-| Escalation to a person | Handoffs, step limits, a paused or unreachable model: the case goes to staff (R10); the pause switch (R11) |
-| Transparency about decisions | `ai_disclosure` in each language (R8); `how_to_challenge`; reasons the resident reads (R1); evidence on every finding (R5) |
-| Audit trails | A log that shows if any entry was changed or removed (R12) |
-| Continuous monitoring, fair outcomes | `measures` by group, reviewed by a named person (R14); the `learn` role |
-| Address risks (roadmap step 2) | The `signoff`: a named owner answers the accountability questions before any agent runs |
-| Start with high-potential, low-risk work (step 4) | Choosing which service gets a charter first is the agency's call; the charter covers what comes after |
-| Test before you scale (step 5) | The conformance scenarios test the system; each service also needs its own test cases and a pilot |
-| Treat the framework as dynamic (step 6) | Charters are versioned files: revise and sign off again as rules, systems or measures change |
+| Defined agent operating scopes; clear autonomy boundaries | The roles' standing limits; each role's `systems` (R3); read-only roles (R4); approved messages only (R7) |
+| Human oversight, in the loop or on the loop | `decisions_only_a_person_makes` and `person_decides`; only staff decide, with reasons (R1); appeals go to someone else (R2) |
+| Explicit human escalation mechanisms | Handoffs, step limits and an unreachable model send the case to staff (R10) |
+| Transparency around decisions; decision rationales visible to users | `ai_disclosure` in each language (R8); reasons the resident reads (R1); evidence on every finding (R5); `how_to_challenge` |
+| Audit trails that record agent actions | A log of every action, refusal, handoff, decision and pause that shows if any entry was changed (R12) |
+| Continuous monitoring for bias | `measures` reported by group, with limits and a named reviewer (R14); the `learn` role |
+| Rollback for unintended actions | Partly: the pause switch stops every agent at once (R11). Undoing an action already taken is left to the agency's systems |
+| Authentication and authorization for external tools and APIs | Partly: each role reaches only its listed tools (R3). How systems authenticate is left to the implementation |
+| Ethical impact assessment and clear guardrails before deployment (step 2) | The `signoff`: a named owner answers the accountability questions before any agent runs. The standard doesn't replace a full impact assessment |
+| Use early deployments to develop governance frameworks (step 4) | The charter is that framework for one service, in a form that can be reviewed, reused and tested |
+| Pilots with real users and data, and a decision at the end (step 5) | The conformance scenarios test the system before a pilot; `measures` such as `overrides` and `wrong_flags` give evidence for the decision to scale |
+| Reassess regularly (step 6) | Charters are versioned files: revise and sign off again as rules, systems or measures change |
+
+Some of the report's guidance is outside this standard: sustainability and
+energy use, workforce skills and over-reliance on agents, and the local baseline
+and scoring itself (steps 1 and 3).
 
 This is dotmind's reading of how the two fit. The World Economic Forum and its
 partners haven't reviewed or endorsed this standard.
