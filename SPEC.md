@@ -91,6 +91,7 @@ A charter has these top-level fields. Fields marked * are required.
 | `roles`* | What each role does in this service (below) |
 | `measures` | Fairness and quality measures to track (below) |
 | `payments` | Where residents pay, and which tools move money (below) |
+| `governance` | The agency's own governance records for the service (below) |
 | `x-…` | Extensions (below) |
 
 ### signoff
@@ -136,6 +137,26 @@ For services where money changes hands: fees, fines, taxes, refunds or benefits.
 Agents can still explain what's owed, look up a balance with a read-only tool, and
 draft a refund, waiver or payment plan for staff to decide.
 
+### governance
+
+Where the agency's own governance records for the service are, so a reviewer can
+find them from one place. Most fields hold a link or a short answer.
+
+| Field | What it holds |
+| --- | --- |
+| `risk.tier` | `low`, `medium` or `high`, by the agency's own review |
+| `risk.reason` | Why, in a sentence |
+| `risk.opting_out` | What happens if a resident doesn't want to use the agents |
+| `impact_assessment` | The algorithmic impact assessment |
+| `factsheet` | The FactSheet describing the AI model and vendor: data, testing, performance, known weak spots |
+| `public_listing` | The service's entry in the agency's public AI inventory |
+| `incidents.report_to`, `incidents.within` | Who is told when something goes wrong with the agents, and how fast |
+| `incidents.residents_told` | How affected residents are told |
+| `records.cases_kept_for`, `records.audit_kept_for` | How long cases and the log are kept |
+| `privacy.data_collected`, `privacy.shared_with` | What the service collects about residents, and who else receives it |
+| `staff_training` | How staff are trained before they work the service |
+| `accessibility` | The accessibility standard resident-facing pages and apps meet |
+
 ### Extensions
 
 Implementations put their own settings in fields whose names start with `x-`, at
@@ -161,6 +182,7 @@ for its version (`schema/common-agent-roles-0.2.schema.json`) and:
 8. Every message's blanks are well formed.
 9. Every tool in `payments.money_tools` names a listed system.
 10. No role's `systems` includes a tool listed in `payments.money_tools`.
+11. If `governance.risk.tier` is `high`, `governance.impact_assessment` isn't empty.
 
 `validator/validate_charter.py` checks all of these.
 
@@ -226,10 +248,18 @@ running it:
   removal is recorded (R12). Agents never ask for card or bank details: they send
   residents to `where_to_pay`.
 
+**Incidents and access**
+- R17. A named staff member can report an incident on a case: something that went
+  wrong with the agents. A report needs a description, is kept with the case and
+  recorded in the log (R12), and shows staff who must be told and by when
+  (`governance.incidents`). Agents can't report or close incidents.
+- R18. Pages and apps the implementation provides to residents or staff meet
+  WCAG 2.1 Level AA.
+
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R16 and passes the scenarios in
+- A **conforming implementation** meets R1 to R18 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;
@@ -303,6 +333,39 @@ and scoring itself (steps 1 and 3).
 
 This is dotmind's reading of how the two fit. The World Economic Forum and its
 partners haven't reviewed or endorsed this standard.
+
+### The GovAI Coalition templates and the NIST AI RMF
+
+Many US cities, counties and states build their AI governance on the GovAI
+Coalition's free templates: an AI policy, an AI governance handbook with an
+algorithmic impact assessment form, an AI FactSheet that vendors complete, a
+vendor agreement and an AI incident response plan. The templates align with the
+NIST AI Risk Management Framework. A charter doesn't replace any of them. It
+points to them (`governance`) and turns the parts that concern a running service
+into rules software must keep.
+
+| The templates ask | In this standard |
+| --- | --- |
+| A risk tier, judged by whether people can opt out and how severe harm could be | `governance.risk`, with `opting_out`; `non_digital_routes` keep a way to get the service without the agents |
+| The human oversight level, from fully automatic to "produces recommendations but cannot act without human intervention" | Every charter sits at the last level for decisions: agents recommend, staff decide (R1, R2) |
+| Advance notice that people are dealing with AI | `ai_disclosure`, in each language (R8) |
+| How errors are detected, corrected and appealed | Evidence on every flag (R5); staff review flags; `how_to_challenge` and appeals to someone else (R2) |
+| Equity: effects on protected groups | `measures` by group, with limits and a named reviewer (R14) |
+| Who can stop the system, and how service continues if it fails | `pause.who_can_pause` (R11); `fallback_message` and handing cases to staff (R10); `non_digital_routes` |
+| The impact assessment, FactSheet and public inventory | `governance.impact_assessment`, `factsheet` and `public_listing`; validity rule 11 |
+| An incident response plan | `governance.incidents`; staff report incidents on the case (R17) |
+| Privacy: data minimization and purpose limitation | Each role reaches only its listed tools (R3); `governance.privacy`; card numbers removed (R16) |
+| Accessibility | `governance.accessibility`; R18 |
+| Staff training before use | `governance.staff_training` |
+| Records and retention | `governance.records`; the log (R12) |
+
+Against the NIST AI RMF's four functions: **Govern** is the `signoff` and
+`governance`; **Map** is the roles, systems, rules and risk tier; **Measure** is
+the `measures`, each service's test cases and the conformance scenarios; and
+**Manage** is the pause switch, incidents, appeals and handing cases to staff.
+
+This is dotmind's reading. The GovAI Coalition and NIST haven't reviewed or
+endorsed this standard.
 
 ## Comments
 

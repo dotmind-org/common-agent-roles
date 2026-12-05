@@ -381,6 +381,118 @@
           }
         }
       }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": {}
+      },
+      "properties": {
+        "risk": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          },
+          "properties": {
+            "tier": {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "opting_out": {
+              "type": "string",
+              "description": "What happens if a resident doesn't want to use the agents"
+            }
+          },
+          "required": [
+            "tier"
+          ]
+        },
+        "impact_assessment": {
+          "type": "string",
+          "description": "Link to, or name of, the algorithmic impact assessment"
+        },
+        "factsheet": {
+          "type": "string",
+          "description": "Link to the AI FactSheet for the model and vendor"
+        },
+        "public_listing": {
+          "type": "string",
+          "description": "The service's entry in the agency's public AI inventory"
+        },
+        "incidents": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          },
+          "properties": {
+            "report_to": {
+              "type": "string"
+            },
+            "within": {
+              "type": "string"
+            },
+            "residents_told": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "report_to",
+            "within"
+          ]
+        },
+        "records": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          },
+          "properties": {
+            "cases_kept_for": {
+              "type": "string"
+            },
+            "audit_kept_for": {
+              "type": "string"
+            }
+          }
+        },
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": {}
+          },
+          "properties": {
+            "data_collected": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "shared_with": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "staff_training": {
+          "type": "string"
+        },
+        "accessibility": {
+          "type": "string"
+        }
+      },
+      "description": "The agency's own governance records for this service: risk tier, impact assessment, FactSheet, public listing, incident plan, records, privacy, training and accessibility."
     }
   },
   "$defs": {

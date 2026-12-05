@@ -144,3 +144,25 @@ measures:
   - id: overrides
     group_by: [language]
     reviewer: Business license manager, monthly
+
+governance:
+  # Illustrative. A real service links the agency's own documents here.
+  risk:
+    tier: medium
+    reason: "Fees and license status are involved, but staff decide anything flagged and agents never take a payment."
+    opting_out: "Renew by phone or at a Public Service Office; the agents aren't involved."
+  impact_assessment: "Illustrative: an agency links its algorithmic impact assessment here"
+  factsheet: "Illustrative: the FactSheet for the AI model and vendor goes here"
+  public_listing: "Illustrative: the service's entry in the agency's public AI inventory goes here"
+  incidents:
+    report_to: The business license manager and the agency's AI lead
+    within: 24 hours
+    residents_told: A member of staff contacts anyone affected, in their language.
+  records:
+    cases_kept_for: The agency's records schedule for this service
+    audit_kept_for: At least as long as the cases
+  privacy:
+    data_collected: [License number and business name, Business activity and locations, Contact details]
+    shared_with: ["Nobody outside the agency, except the AI model provider under contract"]
+  staff_training: License staff are trained on reviewing agent flags and fee summaries before they work the service.
+  accessibility: WCAG 2.1 Level AA for every resident-facing page and app

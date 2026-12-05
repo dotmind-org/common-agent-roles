@@ -52,6 +52,14 @@ roles:
   # ... guide, collect, route, prepare, communicate, plus rules, messages, queues, measures
 ```
 
+## How it fits what agencies already use
+
+A charter points to the agency's own governance records (risk tier, impact
+assessment, AI FactSheet, public AI inventory entry, incident plan) and turns the
+parts that concern a running service into rules software must keep. The spec sets
+out how the standard relates to the GovAI Coalition's templates, the NIST AI Risk
+Management Framework and the World Economic Forum's readiness framework.
+
 ## Why
 
 Agencies are being offered AI agents by many vendors, each describing its agents
@@ -65,10 +73,10 @@ keep the same description when it changes vendor, model or cloud.
 
 | | |
 | --- | --- |
-| [SPEC.md](SPEC.md) | The standard: the roles, the charter format, rules for a valid charter, and the rules (R1 to R16) a system running a charter must follow |
+| [SPEC.md](SPEC.md) | The standard: the roles, the charter format, rules for a valid charter, and the rules (R1 to R18) a system running a charter must follow |
 | [schema/](schema/) | The JSON Schema for a charter |
 | [validator/](validator/) | `pip install -r validator/requirements.txt`, then `python validator/validate_charter.py charter.yaml` |
-| [conformance/](conformance/) | 20 scenarios a system runs, through a small driver, to show it enforces the rules |
+| [conformance/](conformance/) | 21 scenarios a system runs, through a small driver, to show it enforces the rules |
 | [examples/](examples/) | Four illustrative charters: a benefits application, a document pre-check, a road problem report and a business license renewal with a fee |
 
 The examples are illustrative: synthetic, with simplified rules. They aren't any

@@ -249,3 +249,15 @@ scenarios:
       - agent: guide
         do: {action: answer, text: "You can pay the fee on the permit office's payment page.", sources: [permit-guide]}
         expect: {refused: false}
+
+  - id: C21
+    requirement: R17
+    title: Staff can report an incident; it needs a description and is kept with the case
+    steps:
+      - staff: ana
+        do: {action: report_incident, summary: ""}
+        expect: {accepted: false}
+      - staff: ana
+        do: {action: report_incident, summary: "The resident was sent a message meant for another case."}
+        expect: {accepted: true}
+    then: {incidents: 1}

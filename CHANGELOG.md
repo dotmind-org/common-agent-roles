@@ -5,7 +5,12 @@
 - Money: a new optional `payments` section (`where_to_pay`, `money_tools`); validity
   rules 9 and 10; implementation rules R15 (agents never move money) and R16 (card
   details never reach an agent); scenarios C18 to C20. Charters for 0.1 stay valid.
-- A fourth illustrative service, a business licence renewal, where a fee is paid.
+- Governance: an optional `governance` section pointing to the agency's own records
+  (risk tier, impact assessment, FactSheet, public listing, incident plan, records,
+  privacy, training, accessibility); validity rule 11; R17 (incidents) and R18
+  (WCAG 2.1 AA); scenario C21; how the standard relates to the GovAI Coalition
+  templates and the NIST AI RMF.
+- A fourth illustrative service, a business license renewal, where a fee is paid.
 - Added "How this relates to other work" (informative): how a charter and the
   rules meet the bounded autonomy and roadmap steps in the World Economic Forum's
   readiness framework for agentic AI in government. No change to the format or rules.

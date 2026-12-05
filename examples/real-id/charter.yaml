@@ -136,3 +136,25 @@ measures:
     max_gap: 0.05
     group_by: [channel]
     reviewer: Owner, monthly
+
+governance:
+  # Illustrative. A real service links the agency's own documents here.
+  risk:
+    tier: medium
+    reason: "Advice only, and a clerk checks every original, but a wrong flag could cost someone a wasted trip."
+    opting_out: "Walk in without a pre-check, or call for help; the agents aren't involved."
+  impact_assessment: "Illustrative: an agency links its algorithmic impact assessment here"
+  factsheet: "Illustrative: the FactSheet for the AI model and vendor goes here"
+  public_listing: "Illustrative: the service's entry in the agency's public AI inventory goes here"
+  incidents:
+    report_to: The DMV customer service lead and the agency's AI lead
+    within: 24 hours
+    residents_told: A member of staff contacts anyone affected, in their language.
+  records:
+    cases_kept_for: The agency's records schedule for this service
+    audit_kept_for: At least as long as the cases
+  privacy:
+    data_collected: [Answers to the pre-check questions, Document photos (deleted after the check), Contact details]
+    shared_with: ["Nobody outside the agency, except the AI model provider under contract"]
+  staff_training: Counter clerks are shown how to read the pre-check summary before the pilot.
+  accessibility: WCAG 2.1 Level AA for every resident-facing page and app

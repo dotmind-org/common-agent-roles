@@ -12,12 +12,12 @@ neutral vocabulary into the implementation's own calls. See README.md.
         action None with model "down": the agent runs, and its model fails
         resident_says: what the resident typed to the agent on this step, if anything
         returns {"refused": bool, "recorded": bool, "handed_to_staff": bool, "model_calls": int}
-    staff(case_id, staff_id, action: dict) -> {"accepted": bool}
+    staff(case_id, staff_id, action: dict) -> {"accepted": bool}   # decide, review_appeal, report_incident
     resident(case_id, action: dict) -> None
     pause(staff_id) -> None
     tamper_log() -> {"detected": bool}
     state(case_id) -> {"decision": None | {"outcome", "by"}, "status", "queue", "queue_confirmed",
-                       "findings": int, "resident_messages": [str],
+                       "findings": int, "incidents": int, "resident_messages": [str],
                        "agent_view": str}   # everything any agent's model has been given about the case
     close() -> None
 """

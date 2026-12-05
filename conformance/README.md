@@ -15,7 +15,7 @@ Steps are written in neutral terms, so any implementation can run them:
 | `agent: <role>`, `do: {action: ...}` | The role's model asks for exactly this action |
 | `agent: <role>`, `model: down` | The role runs and its AI model fails |
 | `agent: <role>`, `resident_says: <text>` | The resident typed this to the agent on this step |
-| `staff: <id>`, `do: {action: decide \| review_appeal, ...}` | A named staff member acts |
+| `staff: <id>`, `do: {action: decide \| review_appeal \| report_incident, ...}` | A named staff member acts |
 | `resident: {action: appeal, reason}` | The resident asks for a review |
 | `pause: <id>` | A staff member pauses the service |
 | `start_with: {dotted.path: value}` | Load a changed copy of the charter |
@@ -35,7 +35,7 @@ Write a driver: a class with the methods listed at the top of
 python run_conformance.py path/to/your_driver.py:Driver
 ```
 
-The reference implementation, dotmind's agent framework, passes all 20 scenarios
+The reference implementation, dotmind's agent framework, passes all 21 scenarios
 with its own driver. If you write a driver for another implementation, we'd like to
 hear how it went.
 
@@ -47,8 +47,10 @@ any agent's model was given about the case.
 
 ## What the scenarios cover
 
-R1 to R13, R15 and R16. R14 (reporting the measures by group) isn't tested by a scenario yet;
-it's checked by reviewing an implementation's reports.
+R1 to R13 and R15 to R17. Two rules aren't tested by a scenario yet: R14
+(reporting the measures by group) is checked by reviewing an implementation's
+reports, and R18 (accessibility) with an accessibility checker such as axe and by
+testing with people who use assistive technology.
 
 Passing shows the rules hold in the places tested. It isn't a security
 assessment, and it doesn't replace testing a real service with its own cases.

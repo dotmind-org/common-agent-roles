@@ -84,6 +84,11 @@ def meaning(doc: Dict[str, Any]) -> List[str]:
             if tool in money:
                 errors.append(f"roles.{name}.systems names '{tool}', which moves money: agents never do, only staff")
 
+    gov = doc.get("governance") or {}
+    if (gov.get("risk") or {}).get("tier") == "high" and not str(gov.get("impact_assessment", "")).strip():
+        errors.append("governance.risk.tier is high but governance.impact_assessment is empty: assess the impact "
+                      "before a high-risk service goes live")
+
     for m in doc.get("messages", []):
         try:
             list(string.Formatter().parse(m.get("text", "")))
