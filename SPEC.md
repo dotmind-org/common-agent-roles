@@ -221,7 +221,7 @@ follow in `spec`. Changes are recorded in `CHANGELOG.md`.
 ## Comments
 
 This is a draft. Comments, questions and examples of real services are welcome:
-open an issue at https://github.com/wearedotmind/common-agent-roles, or email
+open an issue at https://github.com/dotmind-org/common-agent-roles, or email
 hello@dotmind.org. We're particularly interested in services whose shape doesn't
 fit, and in requirements from state AI policies we've missed.
 
