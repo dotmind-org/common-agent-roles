@@ -5,7 +5,7 @@
 # systems are simplified stand-ins, not the Division of Revenue's policy.
 # Agents explain the fee and check the renewal; they never take a payment.
 
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 
 id: business-license
 name: Renew a business license
@@ -34,6 +34,32 @@ signoff:
       fallback_message: "Nuestro asistente en línea no está disponible. Puede renovar y pagar en el sitio web de la División de Ingresos, por teléfono o en una oficina de servicio al público."
       how_to_challenge: "Si no está de acuerdo con una decisión sobre su licencia o la tarifa, responda o llámenos. Otra persona del personal la revisará."
 
+service:
+  # What the service is, in CPSV-AP's terms (SPEC.md). Illustrative.
+  competent_authority:
+    - {name: Delaware Division of Revenue, area: Delaware}
+  area: [Delaware]
+  business_events: [Running a business]
+  requirements:
+    - id: REQ-RECORD
+      name: A license on record for the same business
+      evidence:
+        - {id: EV-RENEWAL-FORM, name: "The renewal form or notice, with the license number"}
+    - id: REQ-FEE
+      name: The renewal fee, paid
+      evidence:
+        - {id: EV-RECEIPT, name: A payment receipt from the state's payment page}
+    - id: REQ-ACCOUNT
+      name: A tax account without an unresolved hold
+  outputs:
+    - {id: OUT-LICENSE, name: A renewed business license}
+  costs:
+    - {id: COST-YEARLY, description: "The yearly fee from the fee schedule (illustrative: $75 for one location, more for retail and extra locations)", value: 75, currency: USD}
+  channels:
+    - {id: CH-ONLINE, type: online, description: "Renew and pay online"}
+    - {id: CH-PHONE, type: phone, description: Renew by phone}
+    - {id: CH-OFFICE, type: in_person, description: Renew in person at a Public Service Office}
+
 sources:
   - id: license-guide
     title: Renewing a business license, a plain-language guide (illustrative)
@@ -42,10 +68,13 @@ sources:
 rules:
   - id: R-RECORD
     text: The license number and business name on the renewal match the license on record. A different name may mean a new owner or a new legal entity, which needs a new license; staff decide.
+    requirement: REQ-RECORD
   - id: R-FEE
     text: The fee comes from the fee schedule. A three-year license costs three times the yearly fee. A reduced fee is claimed on the form and confirmed by staff.
+    requirement: REQ-FEE
   - id: R-ACCOUNT
     text: An unpaid tax assessment may hold up a renewal until it's paid or a payment agreement is made. Staff decide, and tell the business why.
+    requirement: REQ-ACCOUNT
 
 queues:
   - id: standard

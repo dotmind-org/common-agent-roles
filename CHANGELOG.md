@@ -1,5 +1,16 @@
 # Changelog: Common Agent Roles
 
+## 0.3, draft for comment (December 2026)
+
+- Service description: an optional `service` section in the terms of the EU's
+  CPSV-AP 3.2 (competent authority, area, processing time, life and business
+  events, requirements with evidence, outputs, costs, channels, legal sources,
+  related and required services); rules can name the `requirement` they check;
+  validity rules 12 to 14.
+- `tools/export_cpsv_ap.py` exports a charter's service description as CPSV-AP
+  JSON-LD; the four example exports pass CPSV-AP 3.2.0's SHACL shapes.
+- How the standard relates to CPSV-AP. Charters for 0.1 and 0.2 stay valid.
+
 ## 0.2, draft for comment (December 2026)
 
 - Money: a new optional `payments` section (`where_to_pay`, `money_tools`); validity

@@ -9,3 +9,4 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r validator/requirements.txt
       - run: python validator/validate_charter.py examples/*/charter.yaml conformance/fixtures/charter.yaml
+      - run: for f in examples/*/charter.yaml; do python tools/export_cpsv_ap.py "$f" > /dev/null; done

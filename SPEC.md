@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.2, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.3, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.2 is based on four illustrative
+> researchers can comment. It will change. Version 0.3 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -75,15 +75,16 @@ A charter has these top-level fields. Fields marked * are required.
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.2` (charters for `0.1` stay valid) |
+| `spec`* | `common-agent-roles/0.3` (charters for `0.1` and `0.2` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
 | `interaction`* | One of `apply`, `report`, `request`, `book`, `pay`, `renew` |
 | `illustrative` | `true` for an example whose rules aren't real policy |
 | `signoff`* | The accountability answers (below) |
+| `service` | What the service is, in the terms of the EU's CPSV-AP (below) |
 | `sources` | Official documents agents may answer from: `id`, `title`, and `url` or `path` |
-| `rules` | The rules agents check against: `id` and `text` in plain words |
+| `rules` | The rules agents check against: `id`, `text` in plain words, and `requirement`, the requirement in `service` it checks |
 | `queues`* | Where cases can go: `id`, `name`, and `staff_confirms` if staff must confirm a route |
 | `default_queue`* | The queue for cases nothing else fits, including handoffs |
 | `messages` | Approved messages: `id`, `text` with `{blanks}`, `language`, `staff_only` |
@@ -93,6 +94,32 @@ A charter has these top-level fields. Fields marked * are required.
 | `payments` | Where residents pay, and which tools move money (below) |
 | `governance` | The agency's own governance records for the service (below) |
 | `x-…` | Extensions (below) |
+
+### service
+
+What the service is, as opposed to how agents work in it. The fields follow the
+EU's Core Public Service Vocabulary Application Profile (CPSV-AP 3.2), so a charter
+can be exported to, or point to, any catalog that uses it (see "How this relates
+to other work").
+
+| Field | What it holds |
+| --- | --- |
+| `competent_authority`* | Who is responsible: `name`, `area` and an optional `identifier` |
+| `identifier`, `described_at` | The service's id in the agency's catalog, and a link to an existing description |
+| `area` | Where the service applies |
+| `processing_time` | How long it usually takes, as an ISO 8601 duration such as `P30D` |
+| `life_events`, `business_events` | The situations it belongs to, such as "Having a baby" or "Running a business" |
+| `requirements` | What must be true: `id`, `name`, and the `evidence` (`id`, `name`) that proves it |
+| `outputs` | What the service produces, such as a license or a written decision |
+| `costs` | `id`, `description`, and optional `value`, `currency` (ISO 4217) and `channel` |
+| `channels` | How people use it: `id`, `type` (`online`, `app`, `phone`, `in_person`, `mail`, `email` or `assisted`), `description`, `opening_hours`, `processing_time` |
+| `legal_sources` | Ids of `sources` that are laws, regulations or policy manuals |
+| `related_services`, `requires` | Other services, and services whose output this one needs |
+
+Requirements and evidence give the roles a shared list: Collect's checklist
+covers each requirement's evidence, and a rule names the `requirement` it checks,
+so Verify's flags point to it. One service's output is often another's evidence
+(a birth certificate, a license), which is how services link up.
 
 ### signoff
 
@@ -167,7 +194,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.2.schema.json`) and:
+for its version (`schema/common-agent-roles-0.3.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -183,6 +210,11 @@ for its version (`schema/common-agent-roles-0.2.schema.json`) and:
 9. Every tool in `payments.money_tools` names a listed system.
 10. No role's `systems` includes a tool listed in `payments.money_tools`.
 11. If `governance.risk.tier` is `high`, `governance.impact_assessment` isn't empty.
+12. Ids are unique within `service` (requirements, evidence, outputs, costs and
+    channels together).
+13. Every rule's `requirement` names a requirement in `service.requirements`.
+14. Every cost's `channel` names a channel, and every id in `legal_sources` names a
+    source.
 
 `validator/validate_charter.py` checks all of these.
 
@@ -333,6 +365,38 @@ and scoring itself (steps 1 and 3).
 
 This is dotmind's reading of how the two fit. The World Economic Forum and its
 partners haven't reviewed or endorsed this standard.
+
+### The EU's Core Public Service Vocabulary (CPSV-AP)
+
+CPSV-AP is the European Union's data specification for describing public services
+in a machine-readable way, maintained by SEMIC with member states since 2014
+(version 3.2.0 at the time of writing). It describes what a service is; a charter
+adds how agents work inside it. The `service` section uses CPSV-AP's terms, and
+`tools/export_cpsv_ap.py` exports it as CPSV-AP JSON-LD. The four example
+charters' exports pass CPSV-AP 3.2.0's own SHACL shapes.
+
+| CPSV-AP | In a charter |
+| --- | --- |
+| Public Service: identifier, title, description | `id` (or `service.identifier`), `name`, `description` |
+| has competent authority (Public Organisation, with spatial) | `service.competent_authority` |
+| spatial, processing time | `service.area`, `service.processing_time` |
+| holds requirement (Requirement), has supporting evidence (Evidence) | `service.requirements` and their `evidence` |
+| Requirement fulfils Rule | a rule's `requirement` |
+| follows (Rule), has legal resource (Legal Resource) | `rules`; `service.legal_sources` |
+| produces (Output), has cost (Cost), has channel (Channel) | `service.outputs`, `costs`, `channels` |
+| is grouped by (Life Event, Business Event) | `service.life_events`, `business_events` |
+| related service, requires | `service.related_services`, `requires` |
+
+What we took from it, besides the terms: it keeps rules as documents and leaves
+detailed rule modelling out of scope, as this standard does (amounts come from
+calculation tools); it names requirements and the evidence that proves them; and
+it treats one service's output as another's evidence. Its process is a model too:
+an open working group, public issues, versioned releases, and SHACL shapes and a
+JSON-LD context alongside the specification.
+
+CPSV-AP doesn't cover agents, decisions or safeguards, and this standard doesn't
+replace it. An agency with a CPSV-AP catalog can link each charter to the service's
+entry with `service.described_at`.
 
 ### The GovAI Coalition templates and the NIST AI RMF
 

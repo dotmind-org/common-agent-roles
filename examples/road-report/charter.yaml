@@ -4,7 +4,7 @@
 # or agency, and a person decides priority. Rules, messages and systems are
 # simplified stand-ins, not any agency's policy.
 
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 
 id: road-report
 name: Report a road problem
@@ -33,6 +33,27 @@ signoff:
       fallback_message: "Nuestro asistente en línea no está disponible. Su reporte pasó a nuestro personal, que lo atenderá como de costumbre. Si alguien está en peligro, llame al 911."
       how_to_challenge: "Si no está de acuerdo con lo decidido, responda o llámenos. Otro supervisor lo revisará de nuevo."
 
+service:
+  # What the service is, in CPSV-AP's terms (SPEC.md). Illustrative.
+  competent_authority:
+    - {name: Delaware Department of Transportation, area: Delaware}
+  area: [Delaware]
+  requirements:
+    - id: REQ-LOCATION
+      name: A location a crew can find
+      evidence:
+        - {id: EV-ROAD, name: "The road and the nearest cross street, mile marker or landmark"}
+        - {id: EV-PHOTO, name: "A photo, if it's safe to take one"}
+  outputs:
+    - {id: OUT-REFERENCE, name: A report reference number}
+  costs:
+    - {id: COST-REPORT, description: No fee to report, value: 0, currency: USD}
+  channels:
+    - {id: CH-ONLINE, type: online, description: Report online}
+    - {id: CH-APP, type: app, description: Report in the app}
+    - {id: CH-PHONE, type: phone, description: Report by phone}
+    - {id: CH-YARD, type: in_person, description: Report in person at any maintenance yard}
+
 sources:
   - id: road-guide
     title: Reporting a road problem, a plain-language guide (illustrative)
@@ -41,6 +62,7 @@ sources:
 rules:
   - id: R-LOCATION
     text: A report needs a location a crew can find, such as a road and the nearest cross street, mile marker or landmark.
+    requirement: REQ-LOCATION
   - id: R-HAZARD
     text: A problem in a travel lane, or a signal that's out, may be a hazard; a supervisor decides how urgent it is.
   - id: R-OWNER

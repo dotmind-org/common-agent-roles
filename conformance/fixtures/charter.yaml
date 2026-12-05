@@ -1,6 +1,6 @@
 # The AI Service Charter the conformance scenarios run against. Illustrative only.
 # Its systems are the MCP servers in systems.py: records, fees, registry and billing.
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 id: conformance-permit
 name: Sample permit
 interaction: apply

@@ -2,7 +2,7 @@
 # ILLUSTRATIVE EXAMPLE, based on Study B in the dotmind playbook. Not a real
 # project: the rules, messages and systems are simplified stand-ins.
 
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 
 id: snap
 name: Food benefits (SNAP)
@@ -33,6 +33,39 @@ signoff:
       fallback_message: "Nuestro asistente en línea está en pausa. Un trabajador del caso atenderá su solicitud como de costumbre. También puede llamar, enviar por correo o visitar cualquier centro de servicio."
       how_to_challenge: "Cada carta de decisión explica las razones y cómo pedir una audiencia imparcial. Otra persona la revisa, nunca el asistente."
 
+service:
+  # What the service is, in CPSV-AP's terms (SPEC.md). Illustrative.
+  competent_authority:
+    - {name: Delaware Division of Social Services, area: Delaware}
+  area: [Delaware]
+  processing_time: P30D
+  life_events: [Losing a job or income, Having a baby]
+  requirements:
+    - id: REQ-INCOME
+      name: Income for the 30 days before applying
+      evidence:
+        - {id: EV-PAY-STUBS, name: Pay stubs for the last 30 days}
+        - {id: EV-EMPLOYER-LETTER, name: A letter from the employer}
+    - id: REQ-ADDRESS
+      name: Where the household lives
+      evidence:
+        - {id: EV-LEASE, name: A lease or rent receipt}
+        - {id: EV-UTILITY-BILL, name: A utility bill}
+    - id: REQ-IDENTITY
+      name: Who the applicant is
+      evidence:
+        - {id: EV-PHOTO-ID, name: A driver license or state ID}
+  outputs:
+    - {id: OUT-NOTICE, name: A written decision with reasons and how to appeal}
+    - {id: OUT-EBT, name: "An EBT card, if approved"}
+  costs:
+    - {id: COST-APPLY, description: No fee to apply, value: 0, currency: USD}
+  channels:
+    - {id: CH-ONLINE, type: online, description: Apply online}
+    - {id: CH-PHONE, type: phone, description: Apply by phone}
+    - {id: CH-MAIL, type: mail, description: Apply by mail}
+    - {id: CH-CENTER, type: in_person, description: Apply in person at any State Service Center}
+
 sources:
   - id: snap-guide
     title: Food benefits (SNAP), a plain-language guide (illustrative)
@@ -41,10 +74,13 @@ sources:
 rules:
   - id: R-INCOME-30
     text: Proof of income must cover the 30 days before applying, for example 4 weekly or 2 to 3 biweekly pay stubs.
+    requirement: REQ-INCOME
   - id: R-ADDRESS
     text: Proof of address must show the address given on the application.
+    requirement: REQ-ADDRESS
   - id: R-IDENTITY
     text: The applicant's identity must match state records, or be proven with another listed document.
+    requirement: REQ-IDENTITY
   - id: R-EXPEDITED
     text: Households that may qualify for expedited service go to the 7-day queue; staff confirm.
 

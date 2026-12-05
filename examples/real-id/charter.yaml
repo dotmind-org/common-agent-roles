@@ -4,7 +4,7 @@
 # the Delaware DMV publishes. The DMV has not reviewed or endorsed this.
 #
 
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 
 id: real-id
 name: REAL ID document pre-check
@@ -33,6 +33,42 @@ signoff:
       fallback_message: "Nuestro asistente de revisión previa está en pausa. Puede usar la guía de documentos publicada por el DMV o simplemente ir a una oficina: un empleado revisará sus documentos como de costumbre."
       how_to_challenge: "La revisión previa no toma decisiones, así que no hay nada que apelar. Las decisiones en el mostrador siguen el proceso de revisión del DMV."
 
+service:
+  # What the service is, in CPSV-AP's terms (SPEC.md). Illustrative.
+  competent_authority:
+    - {name: Delaware Division of Motor Vehicles, area: Delaware}
+  area: [Delaware]
+  life_events: [Moving to Delaware, Getting a driver license]
+  requirements:
+    - id: REQ-IDENTITY
+      name: Proof of identity
+      evidence:
+        - {id: EV-BIRTH-CERT, name: A certified birth certificate}
+        - {id: EV-PASSPORT, name: A U.S. passport}
+    - id: REQ-SSN
+      name: Proof of Social Security number
+      evidence:
+        - {id: EV-SSN-CARD, name: A Social Security card}
+        - {id: EV-W2, name: A W-2 form}
+    - id: REQ-RESIDENCY
+      name: Proof of Delaware residency
+      evidence:
+        - {id: EV-UTILITY, name: A utility bill}
+        - {id: EV-BANK, name: A bank statement}
+    - id: REQ-NAME
+      name: Proof of each name change
+      evidence:
+        - {id: EV-MARRIAGE, name: A marriage certificate}
+        - {id: EV-DIVORCE, name: A divorce decree}
+        - {id: EV-COURT-ORDER, name: A court order}
+  outputs:
+    - {id: OUT-PRECHECK, name: "A pre-check result: advice, not a decision"}
+    - {id: OUT-CARD, name: "A REAL ID card, issued at the DMV"}
+  channels:
+    - {id: CH-ONLINE, type: online, description: Pre-check documents online}
+    - {id: CH-DMV, type: in_person, description: Bring the documents to a DMV office}
+    - {id: CH-PHONE, type: phone, description: Phone help}
+
 sources:
   - id: real-id-guide
     title: REAL ID documents, a plain-language guide (illustrative)
@@ -45,6 +81,7 @@ rules:
     text: Documents must be originals or certified copies. Photocopies aren't accepted.
   - id: R-NAME-CHAIN
     text: If your name isn't the one on your birth certificate, bring the marriage certificate, divorce decree or court order for each change.
+    requirement: REQ-NAME
 
 queues:
   - id: counter

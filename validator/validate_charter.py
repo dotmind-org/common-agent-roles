@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 and 0.2, drafts).
+"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.3, drafts).
 
     python validate_charter.py charter.yaml [more.yaml ...]
 
@@ -21,7 +21,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 SCHEMAS = Path(__file__).resolve().parent.parent / "schema"
-VERSIONS = ("0.1", "0.2")
+VERSIONS = ("0.1", "0.2", "0.3")
 LATEST = VERSIONS[-1]
 
 
@@ -83,6 +83,26 @@ def meaning(doc: Dict[str, Any]) -> List[str]:
         for tool in role.get("systems", []):
             if tool in money:
                 errors.append(f"roles.{name}.systems names '{tool}', which moves money: agents never do, only staff")
+
+    svc = doc.get("service")
+    source_ids = {s.get("id") for s in doc.get("sources", [])}
+    if svc:
+        reqs = svc.get("requirements", [])
+        ids = ([r.get("id") for r in reqs] + [e.get("id") for r in reqs for e in r.get("evidence", [])]
+               + [x.get("id") for k in ("outputs", "costs", "channels") for x in svc.get(k, [])])
+        for dup in sorted({i for i in ids if ids.count(i) > 1}):
+            errors.append(f"service: id '{dup}' is used more than once")
+        channels = {c.get("id") for c in svc.get("channels", [])}
+        for c in svc.get("costs", []):
+            if c.get("channel") and c["channel"] not in channels:
+                errors.append(f"service.costs.{c.get('id')}: channel '{c['channel']}' isn't in service.channels")
+        for sid in svc.get("legal_sources", []):
+            if sid not in source_ids:
+                errors.append(f"service.legal_sources: '{sid}' isn't in sources")
+    req_ids = {r.get("id") for r in (svc or {}).get("requirements", [])}
+    for r in doc.get("rules", []):
+        if r.get("requirement") and r["requirement"] not in req_ids:
+            errors.append(f"rules.{r.get('id')}: requirement '{r['requirement']}' isn't in service.requirements")
 
     gov = doc.get("governance") or {}
     if (gov.get("risk") or {}).get("tier") == "high" and not str(gov.get("impact_assessment", "")).strip():

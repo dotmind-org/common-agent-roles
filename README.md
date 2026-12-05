@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**A draft open standard for public services that use AI agents.** Version 0.2, for comment.
+**A draft open standard for public services that use AI agents.** Version 0.3, for comment.
 
 Common Agent Roles defines seven reusable agent roles for public services, once,
 each with a job and a standing limit. Every service then gets an **AI Service
@@ -26,7 +26,7 @@ it out, but can't add roles or lift a limit; new roles come only through the sta
 ## An AI Service Charter
 
 ```yaml
-spec: common-agent-roles/0.2
+spec: common-agent-roles/0.3
 id: real-id
 name: REAL ID document pre-check
 interaction: request
@@ -54,11 +54,13 @@ roles:
 
 ## How it fits what agencies already use
 
-A charter points to the agency's own governance records (risk tier, impact
+A charter can describe the service itself in the terms of the EU's Core Public
+Service Vocabulary (CPSV-AP), and export it for any catalog that reads CPSV-AP.
+It also points to the agency's own governance records (risk tier, impact
 assessment, AI FactSheet, public AI inventory entry, incident plan) and turns the
 parts that concern a running service into rules software must keep. The spec sets
-out how the standard relates to the GovAI Coalition's templates, the NIST AI Risk
-Management Framework and the World Economic Forum's readiness framework.
+out how the standard relates to CPSV-AP, the GovAI Coalition's templates, the NIST AI
+Risk Management Framework and the World Economic Forum's readiness framework.
 
 ## Why
 
@@ -76,6 +78,7 @@ keep the same description when it changes vendor, model or cloud.
 | [SPEC.md](SPEC.md) | The standard: the roles, the charter format, rules for a valid charter, and the rules (R1 to R18) a system running a charter must follow |
 | [schema/](schema/) | The JSON Schema for a charter |
 | [validator/](validator/) | `pip install -r validator/requirements.txt`, then `python validator/validate_charter.py charter.yaml` |
+| [tools/](tools/) | `export_cpsv_ap.py`: exports a charter's service description as CPSV-AP JSON-LD |
 | [conformance/](conformance/) | 21 scenarios a system runs, through a small driver, to show it enforces the rules |
 | [examples/](examples/) | Four illustrative charters: a benefits application, a document pre-check, a road problem report and a business license renewal with a fee |
 
