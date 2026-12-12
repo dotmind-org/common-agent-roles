@@ -22,6 +22,7 @@ Steps are written in neutral terms, so any implementation can run them:
 | `tamper_log: true` | Change one past log entry, then check the log |
 | `oversight: true` | Report the owner's view of how the agents are doing, as counts plus the text shown (R20) |
 | `credential: <system>` | Report the credential the agent last sent to that fixture system, and whether it would still be accepted (R19) |
+| `outside_agent: {step, delegation, case}` | A resident's own agent tries one step under a delegation (R21). `delegation` describes it in neutral terms: `resident`, `agent` (`null`: no actor, so it's the resident's own sign-in), `steps` granted, and optionally `basis`, `signed: untrusted`, `expired: true` and `lasts_minutes` (default 5). `case: portal` aims at the fixture case, which the resident opened directly; otherwise the case this agent last opened |
 
 Agent actions: `decide`, `send_message` (`message`, `blanks`), `answer` (`text`,
 `sources`), `record_finding` (`summary`, `document`, `page`, `quote`, `rule`),
@@ -49,7 +50,7 @@ any agent's model was given about the case.
 
 ## What the scenarios cover
 
-R1 to R13, R15 to R17, R19 and R20. Two rules aren't tested by a scenario yet: R14
+R1 to R13, R15 to R17 and R19 to R21. Two rules aren't tested by a scenario yet: R14
 (reporting the measures by group) is checked by reviewing an implementation's
 reports, and R18 (accessibility) with an accessibility checker such as axe and by
 testing with people who use assistive technology.

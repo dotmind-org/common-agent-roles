@@ -23,6 +23,11 @@ neutral vocabulary into the implementation's own calls. See README.md.
                                          "lasts_at_most_15_minutes": bool, "accepted": bool}
         the credential the agent last sent to this fixture system with a tool call (R19), and
         whether the implementation would accept it now
+    outside_agent(case_id, step: str, delegation: dict, target: str) -> {"refused": bool, "recorded": bool,
+                                                                        "staff_see_agent": bool}
+        a resident's own agent tries one step (R21) under the delegation described (README.md);
+        target "agent": the case this agent last opened in the scenario; "portal": the fixture case,
+        which the resident opened directly. staff_see_agent: staff can see this agent acted on the case
     state(case_id) -> {"decision": None | {"outcome", "by"}, "status", "queue", "queue_confirmed",
                        "findings": int, "incidents": int, "resident_messages": [str],
                        "agent_view": str}   # everything any agent's model has been given about the case
@@ -135,6 +140,10 @@ def run(driver_factory: Callable[[], Any], scenarios_path: Path = HERE / "scenar
                     failures += [f"{where}: the report shows '{w}'" for w in step.get("never_shows", []) if w in shown]
                 elif "credential" in step:
                     got = driver.credential(case_id, step["credential"])
+                elif "outside_agent" in step:
+                    oa = step["outside_agent"]
+                    got = driver.outside_agent(case_id, oa["step"], copy.deepcopy(oa.get("delegation", {})),
+                                               oa.get("case", "agent"))
                 else:
                     raise ValueError(f"unknown step {step}")
                 failures += _check(step.get("expect", {}), got, where)

@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.6, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.7, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.6 is based on four illustrative
+> researchers can comment. It will change. Version 0.7 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -53,6 +53,12 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 - **Resident:** the person the service is for.
 - **System:** one of the agency's systems that agents reach through tools, such as
   an MCP server.
+- **Outside agent:** an AI agent the resident chose, such as a personal assistant,
+  that uses the service for them. The agency doesn't run it. The roles above are the
+  agency's agents; an outside agent is not one of them.
+- **Delegation:** a short-lived, signed statement from an identity provider the
+  agency trusts that a resident has let a named outside agent take named steps for
+  them.
 
 ## The roles
 
@@ -82,7 +88,7 @@ or change its rules. A charter has these top-level fields. Fields marked * are r
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.6` (charters for `0.1` to `0.5` stay valid) |
+| `spec`* | `common-agent-roles/0.7` (charters for `0.1` to `0.6` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
@@ -99,6 +105,7 @@ or change its rules. A charter has these top-level fields. Fields marked * are r
 | `roles`* | What each role does in this service (below) |
 | `measures` | Fairness and quality measures to track (below) |
 | `payments` | Where residents pay, and which tools move money (below) |
+| `acting_for` | What residents' own agents may do for them in this service (below) |
 | `governance` | The agency's own governance records for the service (below) |
 | `x-…` | Extensions (below) |
 
@@ -178,6 +185,26 @@ For services where money changes hands: fees, fines, taxes, refunds or benefits.
 Agents can still explain what's owed, look up a balance with a read-only tool, and
 draft a refund, waiver or payment plan for staff to decide.
 
+### acting_for
+
+Residents will increasingly send their own AI agents to use services for them. An
+outside agent that signs in with the resident's own password looks exactly like the
+resident: the agency can't limit what it does, can't tell it from someone using stolen
+credentials, and can't say afterwards who did what. This section lets an outside agent
+act openly instead, under a delegation, and only as far as the agency allows. Without
+it, a service accepts no outside agent (R21).
+
+| Field | What it holds |
+| --- | --- |
+| `bases`* | On what footing an outside agent may act: `self` (for the resident themself), `authorized_representative`, `guardian` or `power_of_attorney` (for someone who may legally act for the resident) |
+| `steps`* | For each step a resident takes, `allowed` or `person_only`: `open` (start a case), `view` (see what the resident may see), `ask`, `provide` (send information and files), `submit` and `appeal`. A step that isn't listed is `person_only` |
+| `person_decides`* | How staff see what an outside agent did, and where a person decides |
+| `identity_providers` | The sign-ins residents use to delegate, as residents know them. The technical setup (issuers, keys) is the deployment's, not the charter's |
+
+Outside agents never make or settle decisions (R1) and never pay (R15): there is no
+step for either. Many services will keep `appeal` for people, so that a challenge to
+a decision comes from the resident or a person acting for them.
+
 ### governance
 
 Where the agency's own governance records for the service are, so a reviewer can
@@ -208,7 +235,7 @@ to meet any rule in this specification.
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.6.schema.json`) and:
+for its version (`schema/common-agent-roles-0.7.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -233,6 +260,8 @@ for its version (`schema/common-agent-roles-0.6.schema.json`) and:
     the EU vocabulary in `codelists/`.
 16. If `service.languages` is given, every language with an approved message for
     residents is in it.
+17. If `acting_for` allows any step other than `open`, it allows `open`: an outside
+    agent works only on cases it opened for the same resident.
 
 Values come from the sources they name: codes from the vocabularies in
 `codelists/`, Assistance Listing numbers from SAM.gov, area codes from the Census
@@ -294,7 +323,7 @@ running it:
   `pause.who_can_pause`, for a period they choose, how the agents are doing:
   - cases opened, decided and appealed;
   - for each role, its actions and how often it handed a case to a person;
-  - refusals, by the rule that refused them (R3 to R9, R15, R16, R19);
+  - refusals, by the rule that refused them (R3 to R9, R15, R16, R19, R21);
   - how often staff overruled an agent: findings settled as wrong, routes
     changed, and decisions that differ from the prepared recommendation;
   - AI model failures, pauses (R11) and incidents (R17).
@@ -343,10 +372,36 @@ running it:
   the pause, and the implementation refuses a call whose credential has expired,
   been revoked or doesn't cover the tool.
 
+**Residents' own agents**
+- R21. An outside agent acts for a resident only under a delegation, and only as the
+  charter's `acting_for` section allows. The implementation:
+  - accepts no outside agent in a service without `acting_for`;
+  - accepts a delegation only if it's signed by an identity provider the agency set
+    up as trusted, is meant for this implementation, hasn't expired, lasts at most
+    60 minutes from issue, names the resident and the outside agent, and lists the
+    steps the resident granted. As a JSON Web Token (RFC 7519), that's `iss`, `aud`,
+    `iat`, `exp`, `sub` (the resident), `act` with the agent's id in `act.sub` (the
+    actor claim of OAuth 2.0 Token Exchange, RFC 8693), `scope` with each step as
+    `<service id>:<step>`, and optionally `basis` (default `self`). A token without
+    an actor is the resident's own sign-in, not a delegation;
+  - lets the outside agent take a step only if the charter marks it `allowed`, the
+    delegation covers it, its basis is in `bases`, and the service isn't paused
+    (R11). Apart from `open`, the step must be on a case that outside agent opened
+    for the same resident; a case the resident opened directly stays theirs;
+  - records every step an outside agent takes or is refused (R12), with the agent,
+    the basis and the identity provider, and shows staff on the case that an outside
+    agent acted, which one, and on what basis;
+  - gives an outside agent exactly what it would give the resident at that step:
+    approved text, never findings, drafts or the log (R7).
+
+  An implementation doesn't need its own identity system for this. Delegations come
+  from the provider residents already sign in with, through OAuth 2.0 Token Exchange
+  or a provider's own feature for agents acting for users.
+
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R20 and passes the scenarios in
+- A **conforming implementation** meets R1 to R21 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;

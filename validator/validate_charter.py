@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.6, drafts).
+"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.7, drafts).
 
     python validate_charter.py charter.yaml [more.yaml ...]
 
@@ -29,7 +29,7 @@ def _codes(name: str) -> set:
         return {c["code"] for c in json.loads((CODELISTS / name).read_text(encoding="utf-8"))["concepts"]}
     except (OSError, ValueError, KeyError):
         return set()
-VERSIONS = ("0.1", "0.2", "0.3", "0.4", "0.5", "0.6")
+VERSIONS = ("0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7")
 LATEST = VERSIONS[-1]
 
 
@@ -125,6 +125,14 @@ def meaning(doc: Dict[str, Any]) -> List[str]:
     if (gov.get("risk") or {}).get("tier") == "high" and not str(gov.get("impact_assessment", "")).strip():
         errors.append("governance.risk.tier is high but governance.impact_assessment is empty: assess the impact "
                       "before a high-risk service goes live")
+
+    acting = doc.get("acting_for")
+    if acting:
+        steps = acting.get("steps") or {}
+        others = [s for s, v in steps.items() if v == "allowed" and s != "open"]
+        if others and steps.get("open") != "allowed":
+            errors.append(f"acting_for allows {', '.join(sorted(others))} but not open: an outside agent can only "
+                          "work on a case it opened for the same resident")
 
     for m in doc.get("messages", []):
         try:

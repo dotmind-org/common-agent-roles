@@ -1,5 +1,22 @@
 # Changelog: Common Agent Roles
 
+## 0.7, draft for comment (December 2026)
+
+- Residents' own agents: an optional `acting_for` section says what an outside agent,
+  an AI agent the resident chose, may do for them in the service: on what `bases`
+  (the resident themself, an authorized representative, a guardian, a power of
+  attorney), which `steps` (`open`, `view`, `ask`, `provide`, `submit`, `appeal`) are
+  `allowed` or kept for people, and how staff see what it did. Validity rule 17.
+- Implementation rule R21. Outside agents act only under a delegation signed by an
+  identity provider the agency trusts (a JSON Web Token naming the resident in `sub`
+  and the agent in the RFC 8693 `act` claim, with the granted steps in `scope`,
+  lasting at most 60 minutes), only for steps the charter allows, only on cases they
+  opened for the same resident, and not while the service is paused. Every step and
+  refusal is recorded and shown to staff. Scenarios C25 to C30, with a new
+  `outside_agent` step for drivers.
+- Charters for 0.1 to 0.6 stay valid. A service without `acting_for` accepts no
+  outside agent, as before.
+
 ## 0.6, draft for comment (December 2026)
 
 - US sources in the service description: `status`, `languages`, `keywords`,

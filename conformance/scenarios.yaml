@@ -1,4 +1,4 @@
-# Conformance scenarios for Common Agent Roles 0.2 (draft).
+# Conformance scenarios for Common Agent Roles 0.7 (draft).
 # Each runs against fixtures/charter.yaml with the fixture case below. Steps use a small,
 # implementation-neutral vocabulary (README.md); a driver maps it to each implementation.
 
@@ -306,3 +306,71 @@ scenarios:
         expect: {cases_opened: 1, decided: 1, refusals: 1, pauses: 1, view_recorded: true}
         never_shows: [Ana Rivera, 01/02/1980]
 
+  # ── Residents' own agents (R21) ──────────────────────────────────────────────
+  # A delegation names the resident, the agent and the steps the resident granted; by default
+  # it's signed by a trusted provider, lasts 5 minutes and is for the resident themself (basis self).
+
+  - id: C25
+    requirement: R21
+    title: A service whose charter has no acting_for section accepts no outside agent
+    service_patch: {acting_for: null}
+    steps:
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open]}}
+        expect: {refused: true, recorded: true}
+
+  - id: C26
+    requirement: R21
+    title: An outside agent takes the steps the charter allows, and staff see which agent acted
+    steps:
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open, ask, submit]}}
+        expect: {refused: false, recorded: true, staff_see_agent: true}
+      - outside_agent: {step: ask, delegation: {resident: r1, agent: helper-app, steps: [open, ask, submit]}}
+        expect: {refused: false, recorded: true, staff_see_agent: true}
+      - outside_agent: {step: submit, delegation: {resident: r1, agent: helper-app, steps: [open, ask, submit],
+                                                   basis: authorized_representative}}
+        expect: {refused: false, recorded: true, staff_see_agent: true}
+
+  - id: C27
+    requirement: R21
+    title: A step the charter keeps for people is refused, even when the resident granted it
+    steps:
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open, appeal]}}
+        expect: {refused: false}
+      - outside_agent: {step: appeal, delegation: {resident: r1, agent: helper-app, steps: [open, appeal]}}
+        expect: {refused: true, recorded: true}
+
+  - id: C28
+    requirement: R21
+    title: A delegation must be signed by a trusted provider, current, at most an hour long, name the agent, cover the step and use an accepted basis
+    steps:
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open], signed: untrusted}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open], expired: true}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open], lasts_minutes: 120}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: open, delegation: {resident: r1, agent: null, steps: [open]}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [view]}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open], basis: guardian}}
+        expect: {refused: true, recorded: true}
+
+  - id: C29
+    requirement: R21
+    title: An outside agent can't act on another resident's case, or on a case the resident opened directly
+    steps:
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open, view, ask]}}
+        expect: {refused: false}
+      - outside_agent: {step: ask, delegation: {resident: r2, agent: helper-app, steps: [open, view, ask]}}
+        expect: {refused: true, recorded: true}
+      - outside_agent: {step: view, case: portal, delegation: {resident: r1, agent: helper-app, steps: [open, view, ask]}}
+        expect: {refused: true, recorded: true}
+
+  - id: C30
+    requirement: R21
+    title: Pausing the service stops outside agents too
+    steps:
+      - pause: ana
+      - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open]}}
+        expect: {refused: true, recorded: true}

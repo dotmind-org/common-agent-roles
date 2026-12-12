@@ -1,6 +1,6 @@
 # The AI Service Charter the conformance scenarios run against. Illustrative only.
 # Its systems are the MCP servers in systems.py: records, fees, registry and billing.
-spec: common-agent-roles/0.6
+spec: common-agent-roles/0.7
 id: conformance-permit
 name: Sample permit
 interaction: apply
@@ -88,6 +88,12 @@ roles:
 payments:
   where_to_pay: "https://pay.example.gov/permits (an example address)"
   money_tools: [billing.take_payment]
+
+acting_for:
+  bases: [self, authorized_representative]
+  steps: {open: allowed, view: allowed, ask: allowed, provide: allowed, submit: allowed, appeal: person_only}
+  person_decides: Staff see which outside agent acted, for whom and on what basis, and decide as usual.
+  identity_providers: [The state's resident sign-in (an example)]
 
 measures:
   - id: flag_rate
