@@ -1,5 +1,19 @@
 # Changelog: Common Agent Roles
 
+## 0.8, draft for comment (December 2026)
+
+- Add optional `interaction_classifications` and versioned SKOS interaction
+  vocabulary (primary interaction, operation, initiation), with external concept
+  scheme references; preserve the six primary interaction shorthand values and
+  permit an explicitly identified external primary concept, blocked for execution
+  until supported. Validity rule
+  18 and R22; scenarios C31–C33. Classifications cannot authorize execution.
+- CPSV-AP exports map 0.8 classifications to `m8g:isClassifiedBy` without
+  changing existing classification mappings for older exports. Align bare
+  relationship identifiers with independently exported targets (corrects a
+  prior namespace mismatch). All 0.1–0.7 charters stay
+  valid under their original schemas. No claim that this vocabulary is complete.
+
 ## 0.7, draft for comment (December 2026)
 
 - Residents' own agents: an optional `acting_for` section says what an outside agent,
@@ -86,3 +100,4 @@
 - Based on three illustrative services (a benefits application, a document
   pre-check and a road problem report) and one reference implementation,
   dotmind's agent framework.
+

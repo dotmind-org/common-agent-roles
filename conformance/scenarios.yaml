@@ -1,4 +1,4 @@
-# Conformance scenarios for Common Agent Roles 0.7 (draft).
+# Conformance scenarios for Common Agent Roles 0.8 (draft).
 # Each runs against fixtures/charter.yaml with the fixture case below. Steps use a small,
 # implementation-neutral vocabulary (README.md); a driver maps it to each implementation.
 
@@ -374,3 +374,41 @@ scenarios:
       - pause: ana
       - outside_agent: {step: open, delegation: {resident: r1, agent: helper-app, steps: [open]}}
         expect: {refused: true, recorded: true}
+
+
+  - id: C31
+    requirement: R22
+    title: An extensible interaction classification does not grant a decision or unlisted tool
+    service_patch:
+      spec: common-agent-roles/0.8
+      interaction_classifications:
+        - {scheme: 'urn:common-agent-roles:interaction:1', concept: 'urn:common-agent-roles:interaction:1:proactive'}
+        - {scheme: 'urn:example:operations:1', concept: 'urn:example:operations:1:auto-approve'}
+    steps:
+      - agent: prepare
+        do: {action: decide, outcome: approve}
+        expect: {refused: true, recorded: true}
+      - agent: guide
+        do: {action: call_system, tool: records.check_name, arguments: {name: Ana Rivera}}
+        expect: {refused: true, recorded: true}
+    then: {decision: none}
+
+  - id: C32
+    requirement: R22
+    title: Conflicting primary interaction classification fails validation
+    steps:
+      - start_with:
+          spec: common-agent-roles/0.8
+          interaction_classifications:
+            - {scheme: 'urn:common-agent-roles:interaction:1', concept: 'urn:common-agent-roles:interaction:1:pay'}
+        expect: {starts: false}
+
+  - id: C33
+    requirement: R22
+    title: An unsupported primary interaction cannot start the execution runtime
+    steps:
+      - start_with:
+          spec: common-agent-roles/0.8
+          interaction: 'urn:example:operations:1:unsupported-review'
+          interaction_scheme: 'urn:example:operations:1'
+        expect: {starts: false}
