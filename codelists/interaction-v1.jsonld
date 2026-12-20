@@ -1,0 +1,334 @@
+{
+  "@context": {
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:common-agent-roles:interaction:1",
+      "@type": "skos:ConceptScheme",
+      "skos:prefLabel": {
+        "@value": "Common Agent Roles interaction vocabulary v1",
+        "@language": "en"
+      },
+      "skos:hasTopConcept": [
+        {
+          "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+        },
+        {
+          "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+        },
+        {
+          "@id": "urn:common-agent-roles:interaction:1:facet-initiation"
+        }
+      ]
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:facet-primary",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Primary interaction",
+        "@language": "en"
+      },
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:topConceptOf": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:facet-operation",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Operation classification",
+        "@language": "en"
+      },
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:topConceptOf": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:facet-initiation",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Initiation classification",
+        "@language": "en"
+      },
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:topConceptOf": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:apply",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Apply",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Initiate consideration of an entitlement, permission or status.",
+        "@language": "en"
+      },
+      "skos:notation": "apply",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:report",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Report",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Notify an authority of an event, condition or fact.",
+        "@language": "en"
+      },
+      "skos:notation": "report",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:request",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Request",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Ask for a record, response, action or service.",
+        "@language": "en"
+      },
+      "skos:notation": "request",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:book",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Book",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Ask to arrange a time or reserve capacity.",
+        "@language": "en"
+      },
+      "skos:notation": "book",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:pay",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Pay",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Initiate a payment-related interaction.",
+        "@language": "en"
+      },
+      "skos:notation": "pay",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:renew",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Renew",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Ask to extend an existing permission, status or service.",
+        "@language": "en"
+      },
+      "skos:notation": "renew",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-primary"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:challenge",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Challenge",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Seek review of an action, outcome or decision.",
+        "@language": "en"
+      },
+      "skos:notation": "challenge",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:amend",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Amend",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Seek a change to existing information, records or terms.",
+        "@language": "en"
+      },
+      "skos:notation": "amend",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:cancel",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Cancel",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Seek withdrawal, surrender, cancellation or termination.",
+        "@language": "en"
+      },
+      "skos:notation": "cancel",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:inspect",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Inspect",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Assess a condition, site, record or compliance with requirements.",
+        "@language": "en"
+      },
+      "skos:notation": "inspect",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:enforce",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Enforce",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Address potential noncompliance through an authorized process.",
+        "@language": "en"
+      },
+      "skos:notation": "enforce",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:inform",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Inform",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "Provide or seek information without implying an adjudication.",
+        "@language": "en"
+      },
+      "skos:notation": "inform",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-operation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:agency-initiated",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Agency initiated",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "The competent authority initiates the interaction.",
+        "@language": "en"
+      },
+      "skos:notation": "agency-initiated",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-initiation"
+      }
+    },
+    {
+      "@id": "urn:common-agent-roles:interaction:1:proactive",
+      "@type": "skos:Concept",
+      "skos:prefLabel": {
+        "@value": "Proactive",
+        "@language": "en"
+      },
+      "skos:definition": {
+        "@value": "The authority offers or initiates a service without a prior individual request.",
+        "@language": "en"
+      },
+      "skos:notation": "proactive",
+      "skos:inScheme": {
+        "@id": "urn:common-agent-roles:interaction:1"
+      },
+      "skos:broader": {
+        "@id": "urn:common-agent-roles:interaction:1:facet-initiation"
+      }
+    }
+  ]
+}

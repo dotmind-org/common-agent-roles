@@ -46,6 +46,9 @@ XSD = "http://www.w3.org/2001/XMLSchema#"
 CURRENCY = "http://publications.europa.eu/resource/authority/currency/"
 FOAF, DCAT, TIME = "http://xmlns.com/foaf/0.1/", "http://www.w3.org/ns/dcat#", "http://www.w3.org/2006/time#"
 CODELISTS = Path(__file__).resolve().parent.parent / "codelists"
+# Standalone exporter shares the standard's offline classification validator.
+sys.path.insert(0, str(CODELISTS.parent / "validator"))
+from interaction_vocabulary import SCHEME, CONCEPTS, classification_errors, primary_reference
 
 
 def _codelist(name: str) -> Dict[str, Any]:
@@ -153,7 +156,15 @@ def export(doc: Dict[str, Any], base: str | None = None) -> Dict[str, Any]:
                 out.append(m["uri"])
         return out
 
-    service_iri = iri("service", sid)
+    def service_ref(target: str) -> str:
+        # Use the independently exported target service identity, not the
+        # current charter's namespace. Keep absolute identifiers as supplied.
+        if ":" in target:
+            return target
+        target_root = (base.rstrip("/") + "/" + target + "/") if base else f"urn:common-agent-roles:{target}:"
+        return f"{target_root}service/{_slug(target)}" if base else f"{target_root}service:{_slug(target)}"
+
+    service_iri = service_ref(sid)
     ps: Dict[str, Any] = {"@id": service_iri, "@type": "PublicService",
                           "identifier": svc.get("identifier") or sid,
                           "title": _lang(doc["name"]), "description": _lang(doc.get("description") or doc["name"])}
@@ -179,6 +190,31 @@ def export(doc: Dict[str, Any], base: str | None = None) -> Dict[str, Any]:
     if svc.get("assistance_listings"):
         ps["isClassifiedBy"] = [concept(f"https://fpi.omb.gov/program/{x['number']}", f"{x['program']} ({x['agency']})",
                                         x["number"]) for x in svc["assistance_listings"]]
+    if doc.get("spec") == "common-agent-roles/0.8":
+        interaction = doc["interaction"]
+        refs = doc.get("interaction_classifications", [])
+        scheme = doc.get("interaction_scheme")
+        primary = primary_reference(interaction, scheme)
+        errors = classification_errors(interaction, refs, scheme)
+        if errors:
+            raise ValueError("; ".join(errors))
+        classifications = ps.setdefault("isClassifiedBy", [])
+        refs = [primary, *refs]
+        for ref in refs:
+            uri, scheme = ref["concept"], ref["scheme"]
+            if uri not in classifications:
+                classifications.append(uri)
+            if uri in concepts:
+                continue
+            if scheme == SCHEME:
+                label = CONCEPTS[uri.removeprefix(SCHEME + ":")][1]
+                concept(uri, label, uri.removeprefix(SCHEME + ":"))
+                graph[-1]["skos:inScheme"] = {"@id": scheme}
+            else:
+                concepts[uri] = uri
+                graph.append({"@id": uri, "@type": "Concept", "skos:inScheme": {"@id": scheme}})
+    elif "interaction_classifications" in doc or "interaction_scheme" in doc:
+        raise ValueError("Extended interaction metadata requires charter version 0.8")
     cps = []
     for c in svc.get("contact_points", []):
         c_iri = iri("contact", c["id"])
@@ -318,7 +354,7 @@ def export(doc: Dict[str, Any], base: str | None = None) -> Dict[str, Any]:
         ps["isGroupedBy"] = events
     for key, prop in (("related_services", "relatedService"), ("requires", "requires")):
         if svc.get(key):
-            ps[prop] = [x if ":" in x else iri("service", x) for x in svc[key]]
+            ps[prop] = [service_ref(x) for x in svc[key]]
 
     graph.insert(0, ps)
     return {"@context": CONTEXT, "@graph": graph}
@@ -342,3 +378,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

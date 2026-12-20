@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.7, drafts).
+"""Validate an AI Service Charter (Common Agent Roles, versions 0.1 to 0.8, drafts).
 
     python validate_charter.py charter.yaml [more.yaml ...]
 
@@ -20,6 +20,11 @@ from typing import Any, Dict, List
 import yaml
 from jsonschema import Draft202012Validator
 
+try:
+    from .interaction_vocabulary import classification_errors, primary_errors
+except ImportError:  # direct script invocation
+    from interaction_vocabulary import classification_errors, primary_errors
+
 SCHEMAS = Path(__file__).resolve().parent.parent / "schema"
 CODELISTS = Path(__file__).resolve().parent.parent / "codelists"
 
@@ -29,7 +34,7 @@ def _codes(name: str) -> set:
         return {c["code"] for c in json.loads((CODELISTS / name).read_text(encoding="utf-8"))["concepts"]}
     except (OSError, ValueError, KeyError):
         return set()
-VERSIONS = ("0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7")
+VERSIONS = ("0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8")
 LATEST = VERSIONS[-1]
 
 
@@ -46,6 +51,10 @@ def _ids(items: List[Dict[str, Any]], key: str, what: str, errors: List[str]) ->
 def meaning(doc: Dict[str, Any]) -> List[str]:
     """The rules a schema can't express. Returns a list of problems."""
     errors: List[str] = []
+    if doc.get("spec") == "common-agent-roles/0.8":
+        errors.extend(primary_errors(doc.get("interaction"), doc.get("interaction_scheme")))
+        errors.extend(classification_errors(doc.get("interaction"), doc.get("interaction_classifications", []),
+                                            doc.get("interaction_scheme")))
     so = doc.get("signoff", {})
     sources = _ids(doc.get("sources", []), "id", "source", errors)
     rules = _ids(doc.get("rules", []), "id", "rule", errors)
@@ -179,3 +188,4 @@ def main(argv: List[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+

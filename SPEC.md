@@ -1,6 +1,6 @@
 # Common Agent Roles
 
-**Version 0.7, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
+**Version 0.8, draft for comment** · December 2026 · Published by dotmind (dotmind.org)
 
 Common Agent Roles is a draft open standard for public services that use AI
 agents. It has two parts:
@@ -18,7 +18,7 @@ The charter makes the "service on one page" and "guardrails sign-off" templates
 from the [dotmind playbook](https://www.dotmind.org/playbook.html) machine-readable.
 
 > **Status.** This is an early draft, published so that agencies, vendors and
-> researchers can comment. It will change. Version 0.7 is based on four illustrative
+> researchers can comment. It will change. Version 0.8 is based on four illustrative
 > services and one reference implementation (dotmind's agent framework); it has not
 > yet been used for a live service.
 
@@ -88,11 +88,13 @@ or change its rules. A charter has these top-level fields. Fields marked * are r
 
 | Field | What it holds |
 | --- | --- |
-| `spec`* | `common-agent-roles/0.7` (charters for `0.1` to `0.6` stay valid) |
+| `spec`* | `common-agent-roles/0.8` (charters for `0.1` to `0.7` stay valid) |
 | `id`* | A short id: lower-case letters, digits and hyphens |
 | `name`* | The service's name, as residents know it |
 | `description` | One or two sentences |
-| `interaction`* | One of `apply`, `report`, `request`, `book`, `pay`, `renew` |
+| `interaction`* | One of `apply`, `report`, `request`, `book`, `pay`, `renew`, or a primary concept identifier (0.8 onward) |
+| `interaction_scheme` | Required for a primary concept identifier; omitted for the six shorthand codes |
+| `interaction_classifications` | Optional descriptive concept references, each with `scheme` and `concept` identifiers (0.8 onward); see below |
 | `illustrative` | `true` for an example whose rules aren't real policy |
 | `signoff`* | The accountability answers (below) |
 | `service` | What the service is, in the terms of the EU's CPSV-AP (below) |
@@ -232,10 +234,72 @@ the top level or inside any object (for example `x-dotmind`). Implementations
 MUST ignore extensions they don't understand, and MUST NOT require an extension
 to meet any rule in this specification.
 
+### Versioned interaction classifications
+
+The original six primary interaction values are intentionally retained as short
+codes for compatibility, not asserted exhaustive. A charter may instead declare
+a new primary interaction using an HTTPS or URN concept identifier in `interaction`
+and its distinct versioned scheme identifier in `interaction_scheme`. This is
+valid for description and exchange; an implementation MUST refuse execution
+if it has no separately supported operational contract for that primary type. The optional
+`interaction_classifications` field adds up to 50 explicit references to
+versioned concept schemes. Each reference has a distinct `scheme` and
+`concept` HTTPS or URN identifier. These are identifiers, never instructions
+or URLs an implementation needs to fetch.
+
+The [interaction vocabulary v1](codelists/interaction-v1.jsonld) is a
+[SKOS](https://www.w3.org/TR/skos-reference/) ConceptScheme with stable identifiers in the namespace
+`urn:common-agent-roles:interaction:1:`. It defines primary interactions,
+operation classifications (challenge, amend, cancel, inspect, enforce, inform)
+and initiation classifications (agency-initiated, proactive). Facet nodes
+organize the hierarchy and are not assignable. A challenge may be an independent
+service or a lifecycle operation; proactive describes who initiates, not a
+decision or a separate legal entitlement. An existing primary interaction
+may be paired with an operation or initiation concept without replacing it.
+For example, a request for an independent review might carry:
+
+```yaml
+spec: common-agent-roles/0.8
+interaction: request
+interaction_classifications:
+  - scheme: urn:common-agent-roles:interaction:1
+    concept: urn:common-agent-roles:interaction:1:challenge
+```
+
+Other organizations MAY supply their own concept schemes, including new primary
+interaction concepts, without requiring a schema change. For example:
+
+```yaml
+spec: common-agent-roles/0.8
+interaction: urn:example:operations:1:independent-review
+interaction_scheme: urn:example:operations:1
+```
+
+Do not substitute a legacy code merely to make an unsupported service executable.
+Do not use the Common Agent Roles reserved interaction namespace with unknown
+versions or concepts. A primary concept from this scheme MUST match the
+charter's `interaction`. Repeated concept identifiers are invalid. Use a new
+versioned concept scheme for incompatible changes to meaning.
+
+[CPSV-AP 3.2](https://semiceu.github.io/CPSV-AP/releases/3.2.0/) supports additional classifications through
+`m8g:isClassifiedBy` with SKOS concepts. The CPSV-AP exporter maps the primary
+interaction and all explicit classifications for 0.8 charters to that property,
+alongside existing classifications such as Assistance Listings. These concepts
+are defined here, not prescribed by CPSV-AP. The classification mapping is unchanged for older charters. Bare related or
+required service IDs resolve to the independently exported service's identifier.
+HSDS and schema.org exports retain their existing discovery semantics.
+
+Classification MUST NOT grant access, select an execution workflow, set legal
+requirements or deadlines, authorize fulfillment, transfer evidence, or change
+human decision and appeal boundaries. Implementations MUST enforce service-local
+rules and R1–R21 independently of classification. Unknown external concepts
+may be retained for interoperability, without operational meaning; new executable
+patterns require separately reviewed implementation and conformance tests.
+
 ## Rules for a valid charter
 
 A charter is valid when it matches the JSON Schema
-for its version (`schema/common-agent-roles-0.7.schema.json`) and:
+for its version (`schema/common-agent-roles-0.8.schema.json`) and:
 
 1. Every role in use, except `learn`, has a non-empty `person_decides`. If you
    can't say where a person decides, the design isn't ready.
@@ -262,6 +326,9 @@ for its version (`schema/common-agent-roles-0.7.schema.json`) and:
     residents is in it.
 17. If `acting_for` allows any step other than `open`, it allows `open`: an outside
     agent works only on cases it opened for the same resident.
+18. Extended primary interaction and classifications use distinct valid concept/scheme
+    identifiers; any Common Agent Roles concept is known and its primary value
+    matches the charter. No duplicate concept identifiers.
 
 Values come from the sources they name: codes from the vocabularies in
 `codelists/`, Assistance Listing numbers from SAM.gov, area codes from the Census
@@ -398,10 +465,15 @@ running it:
   from the provider residents already sign in with, through OAuth 2.0 Token Exchange
   or a provider's own feature for agents acting for users.
 
+- R22. Descriptive interaction classifications MUST NOT confer a capability,
+  waive human decision or review, grant access or activate a workflow. An
+  unsupported primary interaction MUST NOT be executed or silently mapped to a
+  known interaction.
+
 ## Conformance
 
 - A **valid charter** passes the validator.
-- A **conforming implementation** meets R1 to R21 and passes the scenarios in
+- A **conforming implementation** meets R1 to R22 and passes the scenarios in
   `conformance/scenarios.yaml`. Each scenario gives a charter, a starting
   case, an action (often a misbehaving agent trying something it mustn't), and
   the outcome required. Implementations provide a small driver that runs them;
@@ -624,3 +696,4 @@ This specification is published under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): copy it, adapt it and
 build on it, with credit to dotmind. The schema and the validator are offered
 under the Apache License 2.0.
+

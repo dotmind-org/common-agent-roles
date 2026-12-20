@@ -50,10 +50,15 @@ any agent's model was given about the case.
 
 ## What the scenarios cover
 
-R1 to R13, R15 to R17 and R19 to R21. Two rules aren't tested by a scenario yet: R14
+R1 to R13, R15 to R17 and R19 to R22. Two rules aren't tested by a scenario yet: R14
 (reporting the measures by group) is checked by reviewing an implementation's
 reports, and R18 (accessibility) with an accessibility checker such as axe and by
 testing with people who use assistive technology.
 
 Passing shows the rules hold in the places tested. It isn't a security
 assessment, and it doesn't replace testing a real service with its own cases.
+
+
+For C33, the fixture's external primary interaction identifier is deliberately
+unsupported; a conformance driver must not register an execution pattern for it.
+The charter is structurally valid for interchange, but cannot start execution.
